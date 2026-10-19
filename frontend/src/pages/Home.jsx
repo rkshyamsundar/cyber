@@ -5,19 +5,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { useSimpleMode } from '../context/SimpleModeContext'
 import { getStats } from '../api'
-import HomeScene from '../scene/HomeScene'
-import { POSE_KF, pose } from '../scene/sculptureState'
-import ScamCheckerTool from '../components/ScamCheckerTool'
+import { AnimatedGradient } from '../components/ui/animated-gradient'
+import GlyphPortal from '../components/ui/glyph-portal'
+import ScanDemo from '../components/ScanDemo'
+import Tilt from '../components/Tilt'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
-
-const POSE_STOPS = [
-  { sel: '[data-pose="checker"]', from: POSE_KF.hero, to: POSE_KF.checker },
-  { sel: '[data-pose="modules"]', from: POSE_KF.checker, to: POSE_KF.modules },
-  { sel: '[data-pose="how"]', from: POSE_KF.modules, to: POSE_KF.how },
-  { sel: '[data-pose="awareness"]', from: POSE_KF.how, to: POSE_KF.awareness },
-  { sel: '[data-pose="emergency"]', from: POSE_KF.awareness, to: POSE_KF.emergency },
-]
 
 const STAT_LABELS = ['Messages checked', 'Apps scanned', 'Reports submitted']
 
@@ -205,6 +198,17 @@ export default function Home() {
   const countersRef = useRef(null)
   const [stats, setStats] = useState(null)
   const [display, setDisplay] = useState(['-', '-', '-'])
+  const [heroFontReady, setHeroFontReady] = useState(false)
+
+  useEffect(() => {
+    document.fonts.load('800 100px "Inter"', 'Scamo').finally(() => setHeroFontReady(true))
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.add('snap-y', 'snap-proximity')
+    return () => root.classList.remove('snap-y', 'snap-proximity')
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -257,26 +261,6 @@ export default function Home() {
     () => {
       if (simpleMode) return
 
-      gsap.set(pose, POSE_KF.hero)
-
-      POSE_STOPS.forEach((stop) => {
-        gsap.fromTo(
-          pose,
-          { ...stop.from },
-          {
-            ...stop.to,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: stop.sel,
-              start: 'top bottom',
-              end: 'top top',
-              scrub: true,
-            },
-          },
-        )
-      })
-
       gsap.from('.hero-in', {
         opacity: 0,
         y: 26,
@@ -301,83 +285,80 @@ export default function Home() {
         onLeaveBack: (batch) => gsap.set(batch, { opacity: 0, y: 20 }),
       })
     },
-    { scope: rootRef, dependencies: [simpleMode] },
+    { scope: rootRef, dependencies: [simpleMode, heroFontReady] },
   )
 
   return (
     <main ref={rootRef}>
-      {!simpleMode && (
-        <div className="pointer-events-none fixed inset-0 z-0">
-          <HomeScene />
-        </div>
-      )}
-
       <div className="relative z-10">
-        {/* A. HERO */}
-        <section data-pose="hero" className="flex min-h-[86vh] items-center">
-          <div className="wrap grid w-full gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <h1 className="h-display hero-in">Trust Nothing. Verify Everything.</h1>
-              <p className="lede mt-6 text-cream/80 hero-in">
-                Detect suspicious messages, identify scam patterns, and learn how to protect
-                yourself and your family from digital fraud.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-4 hero-in">
-                <Link to="/scam-checker" className="btn btn-solid">
-                  Check a Scam
-                </Link>
-                <a href="#modules" className="btn btn-outline">
-                  Explore Safety Tools
-                </a>
+        {/* A. HERO (obsidian slate slide) — scroll camera through the word VERIFY */}
+        <div className="relative w-full snap-start bg-[#0F172A]">
+          <section data-pose="hero" className="relative w-full">
+            {heroFontReady ? (
+              <GlyphPortal
+                word="Scamo"
+                scrollLength={2.4}
+                interactive
+                fontWeight={800}
+                fontFamily='"Inter", Arial, sans-serif'
+                enterLabel="Enter Kavach"
+                background={<AnimatedGradient variant="glow" speed={0.5} color1="#0F172A" color2="#06B6D4" className="h-full w-full" />}
+                front={
+                  <p
+                    className="inline-flex items-center gap-2 rounded-full border border-[#06B6D4]/35 bg-[#1E293B] px-4 py-1.5 font-mono text-xs tracking-wider text-[#06B6D4] mx-auto w-fit"
+                    style={{ position: 'absolute', inset: 'auto 24px calc(100% - var(--gp-word-top, 35%) + 28px)', marginInline: 'auto' }}
+                  >
+                    ● AI-POWERED CYBER PROTECTION
+                  </p>
+                }
+                style={{ '--gp-paper': '#0F172A', '--gp-ink': '#F8FAFC', '--gp-field': '#0F172A', '--gp-foreground': '#F8FAFC' }}
+              >
+                <div className="hero-copy wrap w-full text-center font-hero text-[#F8FAFC]">
+                  <h1 className="h-display hero-in text-[clamp(3rem,7.5vw,5.75rem)] font-extrabold leading-[1.1]">
+                    Trust Nothing.<br className="hidden sm:block" /> <span className="text-[#06B6D4] drop-shadow-[0_0_25px_rgba(6,182,212,0.4)]">Verify Everything</span>.
+                  </h1>
+                  <p className="lede mx-auto mt-6 max-w-2xl text-xl text-[#94A3B8] hero-in">
+                    Detect suspicious messages, identify scam patterns, and learn how to protect
+                    yourself and your family from digital fraud.
+                  </p>
+                  <div className="mt-9 flex flex-wrap justify-center gap-4 hero-in">
+                    <Link to="/scam-checker" className="btn btn-solid bg-[#06B6D4] text-[#0F172A] hover:bg-[#06B6D4]/85 !px-8 !py-3.5 !text-sm font-bold">
+                      Check a Scam
+                    </Link>
+                    <a href="#modules" className="btn btn-outline border-[#334155] text-[#F8FAFC] hover:border-[#475569] !px-8 !py-3.5 !text-sm font-bold">
+                      Explore Safety Tools
+                    </a>
+                  </div>
+                  <p className="meta mt-8 pt-4 text-[#64748B] hero-in">🔒 Nothing you check is stored.</p>
+                </div>
+              </GlyphPortal>
+            ) : (
+              <div className="flex min-h-screen items-center justify-center">
+                <span className="font-mono text-xs tracking-wider text-[#06B6D4]">
+                  ● AI-POWERED CYBER PROTECTION
+                </span>
               </div>
-              <p className="meta mt-8 hero-in">Nothing you check is stored.</p>
-            </div>
-            <div className="hidden lg:col-span-5 lg:block" aria-hidden="true" />
-          </div>
-        </section>
-
-        {/* B + C. CREAM BLOCK: checker intro + seven modules */}
-        <div className="bg-cream text-forest">
-          <section
-            id="checker"
-            data-pose="checker"
-            className="section border-t border-forest/10"
-            aria-labelledby="checker-title"
-          >
-            <div className="wrap">
-              <div className="max-w-2xl">
-                <p className="meta text-forest/55">The primary tool</p>
-                <h2 id="checker-title" className="h-section mt-3">
-                  Check a message before you trust it
-                </h2>
-                <p className="lede mt-4 text-forest/75">
-                  Paste suspicious text, a message or a link below. This is the same Scam
-                  Checker that lives on its own page — examples are clearly marked as samples.
-                </p>
-              </div>
-              <div className="mt-8">
-                <ScamCheckerTool />
-              </div>
-              <p className="mt-5 text-forest/75">
-                <Link
-                  to="/scam-checker"
-                  className="font-semibold underline underline-offset-4 hover:text-forest"
-                >
-                  Open the full Scam Checker page
-                </Link>
-              </p>
-            </div>
+            )}
           </section>
+        </div>
 
+        {/* B. MODULES (ultra-dark charcoal slide) */}
+        <AnimatedGradient
+          variant="glow"
+          speed={0.4}
+          color1="#0B0F17"
+          color2="#1B4D3E"
+          className="relative flex w-full min-h-screen snap-start flex-col justify-center bg-[#0B0F17] text-[#F8FAFC] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-[5] before:h-[20vh] before:bg-gradient-to-b before:from-[#0F172A] before:to-transparent before:content-['']"
+        >
           <section
             id="modules"
             data-pose="modules"
-            className="section border-t border-forest/12"
+            className="section"
             aria-labelledby="modules-title"
           >
             <div className="wrap">
               <div className="max-w-2xl">
-                <p className="meta text-forest/55">Seven safety modules</p>
+                <p className="meta text-[#94A3B8]">Seven safety modules</p>
                 <h2 id="modules-title" className="h-section mt-3">
                   Everything you need to verify
                 </h2>
@@ -388,14 +369,17 @@ export default function Home() {
                   <Link
                     key={m.to}
                     to={m.to}
-                    className={`reveal group block p-7 ${m.wrap} ${
-                      m.look === 'dark'
-                        ? 'rounded-[24px] border border-cream/15 bg-forest-deep p-8 text-cream transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-cream/45'
-                        : m.look === 'accent'
-                          ? 'card-tint border-l-[6px] border-l-burgundy'
-                          : 'card-tint'
-                    }`}
+                    className={`reveal group block h-full ${m.wrap}`}
                   >
+                    <Tilt
+                      className={`h-full p-7 transition-shadow duration-500 hover:shadow-[0_18px_50px_-18px_rgba(0,0,0,0.6)] ${
+                        m.look === 'dark'
+                          ? 'rounded-[24px] border border-cream/15 bg-forest-deep p-8 text-cream hover:border-cream/45'
+                          : m.look === 'accent'
+                            ? 'card-tint border-l-[6px] border-l-burgundy'
+                            : 'card-tint'
+                      }`}
+                    >
                     <span
                       className={
                         m.look === 'dark' ? 'text-cream/85' : m.look === 'accent' ? 'text-burgundy' : 'text-forest/70'
@@ -415,25 +399,33 @@ export default function Home() {
                         m.look === 'dark' ? 'text-cream/75' : 'text-forest/75'
                       }`}
                     >
-                      {m.desc}
-                    </p>
+                        {m.desc}
+                      </p>
+                    </Tilt>
                   </Link>
                 ))}
               </div>
             </div>
           </section>
-        </div>
+        </AnimatedGradient>
 
-        {/* D. HOW KAVACH WORKS (dark, sculpture backdrop) */}
-        <section
-          id="how"
-          data-pose="how"
-          className="section"
-          aria-labelledby="how-title"
+        {/* C. HOW KAVACH WORKS (ultra-dark charcoal slide · green glow) */}
+        <AnimatedGradient
+          variant="glow"
+          speed={0.5}
+          color1="#0B0F17"
+          color2="#1B4D3E"
+          className="relative flex w-full min-h-screen snap-start flex-col justify-center bg-[#0B0F17] text-cream"
         >
+          <section
+            id="how"
+            data-pose="how"
+            className="section"
+            aria-labelledby="how-title"
+          >
           <div className="wrap grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4 lg:col-start-1" aria-hidden="true" />
-            <div className="lg:col-span-7 lg:col-start-6">
+            <div className="lg:col-span-5 lg:col-start-1"><ScanDemo /></div>
+            <div className="lg:col-span-6 lg:col-start-7">
               <p className="meta">How Kavach works</p>
               <h2 id="how-title" className="h-section mt-3">
                 Three steps, no guesswork
@@ -451,46 +443,54 @@ export default function Home() {
                   </li>
                 ))}
               </ol>
-              <p className="lede mt-8 text-cream/65">
+              <p className="lede mt-8 text-cream/65 reveal">
                 No system catches every scam. Kavach shows risk indicators — when something
                 feels wrong, verify through official channels.
               </p>
             </div>
           </div>
-        </section>
+          </section>
+        </AnimatedGradient>
 
-        {/* E. AWARENESS & SCAM INTELLIGENCE (cream) */}
-        <section
-          id="awareness"
-          data-pose="awareness"
-          className="section bg-cream text-forest"
-          aria-labelledby="awareness-title"
+        {/* D. AWARENESS & SCAM INTELLIGENCE (ultra-dark charcoal slide) */}
+        <AnimatedGradient
+          variant="glow"
+          speed={0.4}
+          color1="#0B0F17"
+          color2="#1B4D3E"
+          className="relative flex w-full min-h-screen snap-start flex-col justify-center bg-[#0B0F17] text-[#F8FAFC]"
         >
+          <section
+            id="awareness"
+            data-pose="awareness"
+            className="section"
+            aria-labelledby="awareness-title"
+          >
           <div className="wrap grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="meta text-forest/55">Awareness</p>
+              <p className="meta text-[#94A3B8]">Awareness</p>
               <h2 id="awareness-title" className="h-section mt-3">
                 Spot the pattern before it works
               </h2>
               <blockquote className="mt-8">
-                <p className="font-display text-[1.7rem] leading-snug font-medium italic text-burgundy">
+                <p className="font-display text-[1.7rem] leading-snug font-medium italic text-[#F5DABF]">
                   “All three use the same tricks: urgency, fake authority, and isolation.”
                 </p>
               </blockquote>
 
               <div ref={countersRef} className="mt-10">
-                <p className="meta text-forest/55">From this demo server</p>
+                <p className="meta text-[#94A3B8]">From this demo server</p>
                 <dl className="mt-3 grid grid-cols-3 gap-4">
                   {STAT_LABELS.map((label, i) => (
                     <div key={label}>
-                      <dd className="font-display text-4xl font-semibold text-forest">
+                      <dd className="font-display text-4xl font-semibold text-[#F8FAFC]">
                         {display[i]}
                       </dd>
-                      <dt className="mt-1 text-sm text-forest/70">{label}</dt>
+                      <dt className="mt-1 text-sm text-[#94A3B8]">{label}</dt>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-3 text-sm text-forest/60">
+                <p className="mt-3 text-sm text-[#94A3B8]">
                   Counts from this running demo server since it started — not population
                   statistics.
                 </p>
@@ -498,50 +498,58 @@ export default function Home() {
             </div>
 
             <div className="lg:col-span-6 lg:col-start-7">
-              <p className="meta text-forest/55">Guides</p>
-              <ul className="mt-3 border-t border-forest/15">
+              <p className="meta text-[#94A3B8]">Guides</p>
+              <ul className="mt-3 border-t border-white/10">
                 {GUIDES.map((g) => (
-                  <li key={g.title} className="reveal border-b border-forest/15">
+                  <li key={g.title} className="reveal border-b border-white/10">
                     <Link
                       to={g.to}
-                      className="flex items-baseline justify-between gap-4 py-4 transition-colors hover:text-burgundy"
+                      className="flex items-baseline justify-between gap-4 py-4 transition-colors hover:text-[#06B6D4]"
                     >
                       <span className="text-lg font-semibold">{g.title}</span>
-                      <span className="font-mono text-[0.72rem] text-forest/55">{g.cat}</span>
+                      <span className="font-mono text-[0.72rem] text-[#94A3B8]">{g.cat}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
 
-              <p className="meta mt-9 text-forest/55">Current scam patterns · demo data</p>
+              <p className="meta mt-9 text-[#94A3B8]">Current scam patterns · demo data</p>
               <ul className="mt-3 space-y-3">
                 {PATTERNS.map((p) => (
-                  <li key={p} className="reveal flex gap-3 text-forest/80">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-burgundy" aria-hidden="true" />
+                  <li key={p} className="reveal flex gap-3 text-[#E2E8F0]">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F5DABF]" aria-hidden="true" />
                     <span>{p}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-forest/60">
+              <p className="mt-4 text-sm text-[#94A3B8]">
                 Illustrative examples for demonstration — not a live threat feed.
               </p>
 
-              <p className="mt-8 text-forest/75">
-                <Link to="/learn" className="font-semibold underline underline-offset-4 hover:text-burgundy">
+              <p className="mt-8 text-[#CBD5E1]">
+                <Link to="/learn" className="font-semibold underline underline-offset-4 hover:text-[#06B6D4]">
                   Read the guides in Learn &amp; Practice
                 </Link>
               </p>
             </div>
           </div>
-        </section>
+          </section>
+        </AnimatedGradient>
 
-        {/* F. EMERGENCY SAFETY */}
-        <section
-          id="emergency"
-          data-pose="emergency"
-          className="section bg-burgundy text-cream"
-          aria-labelledby="emergency-title"
+        {/* E. EMERGENCY SAFETY (ultra-dark charcoal slide · emerald glow) */}
+        <AnimatedGradient
+          variant="glow"
+          speed={0.4}
+          color1="#0B0F17"
+          color2="#1B4D3E"
+          className="relative flex w-full min-h-screen snap-start flex-col justify-center bg-[#0B0F17] text-cream"
         >
+          <section
+            id="emergency"
+            data-pose="emergency"
+            className="section"
+            aria-labelledby="emergency-title"
+          >
           <div className="wrap">
             <div className="max-w-2xl">
               <p className="meta !text-cream/70">Emergency help</p>
@@ -584,7 +592,40 @@ export default function Home() {
               happens through 1930, the cybercrime portal, and your bank.
             </p>
           </div>
-        </section>
+          </section>
+        </AnimatedGradient>
+
+        {/* F. FINAL CTA (ultra-dark charcoal slide · green glow) */}
+        <AnimatedGradient
+          variant="glow"
+          speed={0.4}
+          color1="#0B0F17"
+          color2="#1B4D3E"
+          className="relative flex w-full snap-start flex-col justify-center bg-[#0B0F17] text-cream"
+        >
+          <section className="section" aria-labelledby="cta-title">
+            <div className="wrap flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="meta reveal">Ready when you are</p>
+                <h2 id="cta-title" className="h-section mt-3 reveal">
+                  Put a suspicious message to the test
+                </h2>
+                <p className="lede mt-4 text-cream/75 reveal">
+                  Open the Scam Checker and see the verdict, the matched phrases, and clear next
+                  steps. Nothing you check is stored.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-4 reveal">
+                <Link to="/scam-checker" className="btn btn-solid">
+                  Open Scam Checker
+                </Link>
+                <a href="#emergency" className="btn btn-outline">
+                  Emergency help
+                </a>
+              </div>
+            </div>
+          </section>
+        </AnimatedGradient>
       </div>
     </main>
   )

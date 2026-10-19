@@ -52,7 +52,7 @@ function ToolsMenu({ open, onToggle, onNavigate }) {
       {open && (
         <ul
           role="menu"
-          className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-cream/15 bg-forest-deep p-2 shadow-2xl"
+          className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B] p-2 shadow-2xl"
         >
           {TOOL_LINKS.map((t, i) => (
             <li key={t.to} role="none">
@@ -97,66 +97,72 @@ export default function Navbar() {
   }, [location.pathname])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-cream/12 bg-forest-deep/92 backdrop-blur-md">
-      <nav aria-label="Main" className="wrap flex h-16 items-center gap-6">
-        <Link to="/" className="flex items-baseline gap-2 leading-none" aria-label="Kavach Scam Shield, home">
-          <span className="font-display text-[1.35rem] font-semibold tracking-tight text-cream">
-            Kavach
-          </span>
-          <span className="hidden font-mono text-[0.7rem] text-cream/60 sm:inline">
-            scam shield
-          </span>
-        </Link>
-
-        <ul className="hidden items-center gap-1 md:flex">
-          <li>
-            <NavLink to="/" end className={navClass}>
-              Home
-            </NavLink>
-          </li>
-          <li>
-            <ToolsMenu open={toolsOpen} onToggle={setToolsOpen} onNavigate={() => {}} />
-          </li>
-          <li>
-            <NavLink to="/scam-radar" className={navClass}>
-              Scam Radar
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/learn" className={navClass}>
-              Learn
-            </NavLink>
-          </li>
-        </ul>
-
-        <div className="ml-auto flex items-center gap-3">
-          <div className="hidden sm:block">
-            <SimpleModeToggle />
+    <header className="sticky top-0 z-40 border-b border-[#334155] bg-[#1E293B]/92 backdrop-blur-md">
+      <nav aria-label="Main" className="wrap flex h-16 w-full items-center">
+        <div className="flex w-full items-center justify-between px-0 sm:px-2">
+          <div className="flex flex-1 justify-start">
+            <Link to="/" className="flex items-baseline gap-2 leading-none" aria-label="Kavach Scam Shield, home">
+              <span className="font-display text-[1.35rem] font-semibold tracking-tight text-cream">
+                Kavach
+              </span>
+              <span className="hidden font-mono text-[0.7rem] text-cream/60 sm:inline">
+                scam shield
+              </span>
+            </Link>
           </div>
-          <Link to="/#emergency" className="btn btn-danger !px-4 !py-2 !text-sm">
-            Emergency Help
-          </Link>
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cream/25 text-cream md:hidden"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
-              {mobileOpen ? (
-                <path d="M2 2l14 10M16 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              ) : (
-                <path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              )}
-            </svg>
-          </button>
+
+          <div className="hidden flex-1 items-center justify-center gap-6 md:flex">
+            <ul className="flex items-center gap-1">
+              <li>
+                <NavLink to="/" end className={navClass}>
+                  Home
+                </NavLink>
+              </li>
+              <li>
+                <ToolsMenu open={toolsOpen} onToggle={setToolsOpen} onNavigate={() => {}} />
+              </li>
+              <li>
+                <NavLink to="/scam-radar" className={navClass}>
+                  Scam Radar
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/learn" className={navClass}>
+                  Learn
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+
+          <div className="flex flex-1 items-center justify-end gap-3">
+            <div className="hidden sm:block">
+              <SimpleModeToggle />
+            </div>
+            <Link to="/#emergency" className="btn btn-danger !px-4 !py-2 !text-sm">
+              Emergency Help
+            </Link>
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cream/25 text-cream md:hidden"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMobileOpen((v) => !v)}
+            >
+              <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
+                {mobileOpen ? (
+                  <path d="M2 2l14 10M16 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                ) : (
+                  <path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
       </nav>
 
       {mobileOpen && (
-        <div id="mobile-menu" className="border-t border-cream/12 bg-forest-deep px-4 pb-5 pt-3 md:hidden">
+        <div id="mobile-menu" className="border-t border-[#334155] bg-[#1E293B] px-4 pb-5 pt-3 md:hidden">
           <ul className="flex flex-col gap-1">
             <li>
               <NavLink to="/" end className={navClass}>

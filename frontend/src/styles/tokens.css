@@ -99,6 +99,12 @@
     color: color-mix(in srgb, var(--color-cream) 65%, transparent);
   }
 
+  .font-hero,
+  .font-hero h1,
+  .font-hero .meta {
+    font-family: "Inter", var(--font-body);
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -145,13 +151,13 @@
   }
 
   .btn-danger {
-    background: var(--color-burgundy);
+    background: #ef4444;
     color: var(--color-cream);
     border-color: color-mix(in srgb, var(--color-cream) 40%, transparent);
   }
 
   .btn-danger:hover {
-    background: var(--color-burgundy-lift);
+    background: #f87171;
   }
 
   .btn-dark {
@@ -298,6 +304,12 @@
   100% {
     background-position: 200% 0;
   }
+}
+
+/* Signal-graph connectors (GSAP animates dashoffset to 0) */
+.sig-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
