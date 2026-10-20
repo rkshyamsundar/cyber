@@ -8,8 +8,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import field_validator
 
+from detection.app_lookup import LookupUnavailable, lookup_app
 from detection.scoring import score_message
-from schemas.models import CheckRequest, CheckResponse, ErrorBody, StatsResponse
+from schemas.models import (
+    AppLookupRequest,
+    CheckRequest,
+    CheckResponse,
+    ErrorBody,
+    StatsResponse,
+)
 
 app = FastAPI(title="CyberSafe API", version="0.1.0")
 
@@ -78,3 +85,29 @@ def check(payload: CheckIn) -> CheckResponse:
     result = score_message(payload.text, payload.url)
     COUNTS["messages_checked"] += 1
     return CheckResponse(**result)
+
+
+@app.post("/api/scan-app/lookup")
+def scan_app_lookup(payload: AppLookupRequest):
+    try:
+        result = lookup_app(payload.query)
+    except LookupUnavailable:
+        return JSONResponse(
+            status_code=502,
+            content={
+                "error": "lookup_unavailable",
+                "code": "LOOKUP_UNAVAILABLE",
+                "message": "We could not reach the app catalogue. Please try again.",
+            },
+        )
+    if not result:
+        return JSONResponse(
+            status_code=404,
+            content={
+                "error": "not_found",
+                "code": "APP_NOT_FOUND",
+                "message": "We could not find that app on Google Play. Check the name or package and try again.",
+            },
+        )
+    COUNTS["apps_scanned"] += 1
+    return result

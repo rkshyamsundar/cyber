@@ -202,7 +202,7 @@ function analyzeUrl(raw) {
 
   const tld = domain.split('.').pop()
   if (SUSPICIOUS_TLDS.includes(tld)) flags.push('suspicious_tld')
-  if (host.includes('xn--') || /[^\x00-\x7f]/.test(host)) flags.push('punycode')
+  if (host.includes('xn--') || /[^\u0020-\u007e]/.test(host)) flags.push('punycode')
   if (host.split('.').length >= 5) flags.push('excessive_subdomains')
 
   const unique = [...new Set(flags)]
@@ -363,3 +363,4 @@ export function mockWait(ms, signal) {
     signal?.addEventListener?.('abort', onAbort)
   })
 }
+

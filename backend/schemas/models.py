@@ -51,6 +51,22 @@ class ErrorBody(BaseModel):
     message: str
 
 
+class AppLookupRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    query: str
+
+    @field_validator("query")
+    @classmethod
+    def query_text(cls, v: str) -> str:
+        clean = v.strip()
+        if not clean:
+            raise ValueError("Enter an app name or package name")
+        if len(clean) > 200:
+            raise ValueError("query must be 200 characters or fewer")
+        return clean
+
+
 class StatsResponse(BaseModel):
     messages_checked: int
     apps_scanned: int

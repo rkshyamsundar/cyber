@@ -6,7 +6,7 @@ import { Button, EmptyState, ErrorNote, LoadingBlock, Notice } from '../ui/kit'
 
 const AppScanResultPanel = lazy(() => import('./AppScanResultPanel'))
 
-export default function UploadPanel() {
+export default function UploadPanel({ lang = 'en' }) {
   const [file, setFile] = useState(null)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -86,12 +86,28 @@ export default function UploadPanel() {
 
   return (
     <div className="mt-8 max-w-3xl space-y-5">
-      <Notice tone="info" title="What this check does">
+      <Notice
+        tone="info"
+        title={
+          <>
+            What this check does{' '}
+            <span lang="hi" className="font-normal">
+              · यह जाँच क्या करती है
+            </span>
+          </>
+        }
+      >
         {isMockMode()
           ? 'Demo mode returns labelled sample data and does not upload your file.'
           : 'The file is sent only for this check and is not stored.'}{' '}
         It reads package, signer, permissions and a hash when available. It is not a full virus
         scan.
+        <span lang="hi" className="mt-1 block">
+          {isMockMode()
+            ? 'डेमो मोड नमूना डेटा दिखाता है और आपकी फ़ाइल अपलोड नहीं करता।'
+            : 'फ़ाइल केवल इस जाँच के लिए भेजी जाती है और सहेजी नहीं जाती।'}{' '}
+          यह पैकेज, साइनर, अनुमतियाँ और उपलब्ध हो तो हैश पढ़ता है। यह पूरा वायरस स्कैन नहीं है।
+        </span>
       </Notice>
 
       <div
@@ -129,9 +145,15 @@ export default function UploadPanel() {
         </span>
         <p className="mt-1.5 text-sm text-ink-soft">
           Drag a single APK here, or choose a file up to 50 MB.
+          <span lang="hi" className="mt-0.5 block">
+            एक APK फ़ाइल यहाँ खींचें, या 50 MB तक की फ़ाइल चुनें।
+          </span>
         </p>
         <p id="apk-file-hint" className="meta mt-1">
           .apk only · XAPK and split APKs are not supported
+          <span lang="hi" className="mt-0.5 block normal-case tracking-normal">
+            केवल .apk · XAPK और स्प्लिट APK समर्थित नहीं हैं
+          </span>
         </p>
         <div className="mt-3">
           <Button
@@ -150,11 +172,28 @@ export default function UploadPanel() {
           <p className="break-all font-mono text-sm font-semibold text-ink">{file.name}</p>
           <p className="meta mt-1">
             {formatFileSize(file.size)} · ready to check
+            {lang === 'hi' ? ' / जाँच के लिए तैयार' : ''}
           </p>
         </div>
       ) : null}
 
-      {error ? <ErrorNote title="We could not check that APK">{error}</ErrorNote> : null}
+      {error ? (
+        <ErrorNote
+          title={
+            <>
+              We could not check that APK{' '}
+              <span lang="hi" className="font-normal">
+                · यह APK जाँची नहीं जा सकी
+              </span>
+            </>
+          }
+        >
+          {error}
+          <span lang="hi" className="mt-1 block">
+            कृपया फ़ाइल जाँचें और फिर कोशिश करें।
+          </span>
+        </ErrorNote>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="button" onClick={analyse} disabled={!file || loading}>
@@ -172,20 +211,36 @@ export default function UploadPanel() {
           <div className="space-y-3">
             <p role="status" className="text-sm text-ink-soft">
               Checking the package, signer, permissions and hash…
+              <span lang="hi" className="mt-0.5 block">
+                पैकेज, साइनर, अनुमतियाँ और हैश जाँचे जा रहे हैं…
+              </span>
             </p>
             <LoadingBlock label="Checking the APK" />
           </div>
         ) : null}
 
         {!loading && !error && !result ? (
-          <EmptyState icon="file" title="No APK checked yet">
+          <EmptyState
+            icon="file"
+            title={
+              <>
+                No APK checked yet{' '}
+                <span lang="hi" className="font-normal">
+                  · अभी कोई APK जाँची नहीं गई
+                </span>
+              </>
+            }
+          >
             Choose one .apk file up to 50 MB, then analyse it.
+            <span lang="hi" className="mt-1 block">
+              50 MB तक की एक .apk फ़ाइल चुनें, फिर उसकी जाँच करें।
+            </span>
           </EmptyState>
         ) : null}
 
         {result ? (
           <Suspense fallback={<LoadingBlock label="Loading the result" />}>
-            <AppScanResultPanel result={result} />
+            <AppScanResultPanel result={result} lang={lang} />
           </Suspense>
         ) : null}
       </div>

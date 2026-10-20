@@ -35,18 +35,28 @@ exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Su
       </svg>
       High
        risk
+       
+      <span
+        class="font-normal normal-case tracking-normal"
+        lang="hi"
+      >
+        · 
+        उच्च
+         जोखिम
+      </span>
     </span>
     <span
       class="font-mono text-sm text-ink-soft"
     >
-      Score 
+      Score / 
+      <span
+        lang="hi"
+      >
+        स्कोर
+      </span>
+       
       70
       /100
-    </span>
-    <span
-      class="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft"
-    >
-      demonstration
     </span>
   </div>
   <h2
@@ -64,6 +74,12 @@ exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Su
       Combination rule:
     </strong>
      a simple utility asking for high-severity access is a classic malicious-app pattern.
+    <span
+      class="mt-1 block"
+      lang="hi"
+    >
+      साधारण उपयोगी ऐप का उच्च-गंभीरता वाली अनुमतियाँ माँगना खतरनाक ऐप का आम पैटर्न है।
+    </span>
   </p>
   <ul
     class="mt-4 space-y-3"
@@ -101,9 +117,19 @@ exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Su
         READ_SMS
       </span>
       <span
-        class="text-ink-soft"
+        class="min-w-0"
       >
-        Can read incoming messages, including one-time codes.
+        <span
+          class="text-ink-soft"
+        >
+          Can read incoming messages, including one-time codes.
+        </span>
+        <span
+          class="mt-0.5 block text-sm text-ink-soft"
+          lang="hi"
+        >
+          आने वाले संदेश पढ़ सकता है, जिनमें एक-बार वाले ओटीपी कोड भी शामिल हैं।
+        </span>
       </span>
     </li>
     <li
@@ -139,9 +165,19 @@ exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Su
         BIND_ACCESSIBILITY_SERVICE
       </span>
       <span
-        class="text-ink-soft"
+        class="min-w-0"
       >
-        Can read your screen and tap for you.
+        <span
+          class="text-ink-soft"
+        >
+          Can read your screen and tap for you.
+        </span>
+        <span
+          class="mt-0.5 block text-sm text-ink-soft"
+          lang="hi"
+        >
+          आपकी स्क्रीन पढ़ सकता है और आपकी ओर से टैप कर सकता है।
+        </span>
       </span>
     </li>
   </ul>
@@ -149,6 +185,12 @@ exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Su
     class="mt-5 border-t border-line pt-4 text-ink-soft"
   >
     Do not install, or remove it now. If you already did, check for unfamiliar accessibility or device-admin settings and change any OTP you may have exposed.
+    <span
+      class="mt-2 block"
+      lang="hi"
+    >
+      इंस्टॉल न करें, या अभी हटा दें। अगर पहले ही इंस्टॉल कर लिया है, तो अनजानी एक्सेसिबिलिटी या डिवाइस-एडमिन सेटिंग्स जाँचें और जो भी ओटीपी खुल गया हो उसे बदलें।
+    </span>
   </p>
 </div>
 `;
@@ -193,11 +235,24 @@ exports[`App Scanner baseline > keeps the empty state unchanged > empty state 1`
     class="mt-3 h-sub text-ink"
   >
     No analysis yet
+     
+    <span
+      class="font-normal"
+      lang="hi"
+    >
+      · अभी कोई विश्लेषण नहीं
+    </span>
   </p>
   <p
     class="mt-2 max-w-sm text-sm text-ink-soft"
   >
     Toggle the permissions the app asked for — or load the sample — then analyse.
+    <span
+      class="mt-1 block"
+      lang="hi"
+    >
+      ऐप ने जिन अनुमतियों की माँग की है उन्हें चुनें, या नमूना लोड करें, फिर विश्लेषण करें।
+    </span>
   </p>
 </div>
 `;

@@ -64,7 +64,7 @@ export default function useScamCheck() {
       if (!mountedRef.current || controller.signal.aborted) return false
       setResult(body)
       setChecked({ text: t, url: u })
-      return true
+      return body
     } catch (err) {
       if (
         !mountedRef.current ||

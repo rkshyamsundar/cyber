@@ -6,27 +6,28 @@ import Icon from '../components/ui/Icon'
 import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
 import { isMockMode } from '../api'
 import { scorePermissions } from '../lib/appRisk'
+import permissionsFile from '../data/permissions.json'
 
-const PERMISSIONS = [
-  { id: 'READ_SMS', level: 'high', note: 'Can read incoming messages, including one-time codes.' },
-  { id: 'RECEIVE_SMS', level: 'high', note: 'Intercepts messages before you see them.' },
-  { id: 'BIND_ACCESSIBILITY_SERVICE', level: 'high', note: 'Can read your screen and tap for you.' },
-  { id: 'BIND_DEVICE_ADMIN', level: 'high', note: 'Device-owner level control — rarely justified.' },
-  { id: 'SYSTEM_ALERT_WINDOW', level: 'high', note: 'Can draw fake login screens over real apps.' },
-  { id: 'REQUEST_INSTALL_PACKAGES', level: 'high', note: 'Can install other apps without asking again.' },
-  { id: 'READ_CONTACTS', level: 'medium', note: 'Harvests your contact list for later targeting.' },
-  { id: 'READ_CALL_LOG', level: 'medium', note: 'Sees who you call and when.' },
-  { id: 'RECORD_AUDIO', level: 'medium', note: 'Microphone access with no clear need for a utility app.' },
-  { id: 'CAMERA', level: 'medium', note: 'Camera access — check whether the feature needs it.' },
-  { id: 'ACCESS_FINE_LOCATION', level: 'medium', note: 'Precise location tracking.' },
-]
+const PERMISSION_HI = new Map(
+  permissionsFile.catalog.map((permission) => [
+    permission.id,
+    permission.what?.hi || '',
+  ]),
+)
+
+const PERMISSIONS = permissionsFile.catalog.map((permission) => ({
+  id: permission.id,
+  level: permission.level,
+  note: permission.what?.en || '',
+}))
 
 const RISK_TONE = { High: 'danger', Medium: 'warn', Low: 'ok' }
+const RISK_HI = { High: 'उच्च', Medium: 'मध्यम', Low: 'कम' }
 
 const TABS = [
-  { id: 'permissions', label: 'Check permissions' },
-  { id: 'upload', label: 'Upload APK' },
-  { id: 'lookup', label: 'Check by name/package' },
+  { id: 'permissions', label: 'Check permissions', labelHi: 'अनुमतियाँ जाँचें' },
+  { id: 'upload', label: 'Upload APK', labelHi: 'APK अपलोड करें' },
+  { id: 'lookup', label: 'Check by name/package', labelHi: 'नाम/पैकेज से जाँचें' },
 ]
 
 function analyse(name, picked) {
@@ -35,6 +36,7 @@ function analyse(name, picked) {
 
 export default function AppScanner() {
   const [tab, setTab] = useState('permissions')
+  const [lang, setLang] = useState('en')
   const [name, setName] = useState('')
   const [picked, setPicked] = useState([])
   const [result, setResult] = useState(null)
@@ -48,7 +50,11 @@ export default function AppScanner() {
   function run() {
     if (picked.length === 0) {
       setResult(null)
-      setError('Pick at least one permission the app requests, then analyse.')
+      setError(
+        lang === 'hi'
+          ? 'Pick at least one permission the app requests, then analyse. / कम से कम एक अनुमति चुनें, फिर विश्लेषण करें।'
+          : 'Pick at least one permission the app requests, then analyse.',
+      )
       return
     }
     setError('')
@@ -70,22 +76,47 @@ export default function AppScanner() {
   }
 
   return (
-    <main className="wrap section">
+    <main className="wrap section" data-lang={lang}>
       <PageHeader
         eyebrow="Module 03 · App Safety Scanner"
         title="App Safety Scanner"
-        lede="Select the permissions an app requests and see what they actually allow — in plain words, with the combinations that turn a utility app into a risk."
+        lede={
+          <>
+            Select the permissions an app requests and see what they actually allow — in plain
+            words, with the combinations that turn a utility app into a risk.
+            <span lang="hi" className="mt-2 block">
+              ऐप जिन अनुमतियों की माँग करता है उन्हें चुनें और देखें कि वे असल में क्या करने देती
+              हैं — आसान भाषा में, और वे संयोजन जो साधारण ऐप को खतरे में बदल देते हैं।
+            </span>
+          </>
+        }
       />
 
       <div className="mt-6 max-w-3xl">
-        <Notice tone="warning" title="Demonstration analysis">
+        <Notice
+          tone="info"
+          title={
+            <>
+              How this works{' '}
+              <span lang="hi" className="font-normal">
+                · यह कैसे काम करता है
+              </span>
+            </>
+          }
+        >
+          Permission analysis is calculated in your browser from the permissions you choose.{' '}
           {isMockMode()
-            ? 'This demo uses sample app data for APK uploads and lookups; permission checks are computed in your browser. Results show risk indicators, not proof of safety.'
-            : 'Files are used for this check only and are not stored. Results show risk indicators, not proof of safety.'}
+            ? 'APK uploads return labelled sample data in this demo. '
+            : 'Uploaded files are used for this check only and are not stored. '}
+          Results show risk indicators, not proof of safety.
+          <span lang="hi" className="mt-1 block">
+            अनुमति का विश्लेषण आपके ब्राउज़र में आपकी चुनी अनुमतियों से होता है। नतीजे जोखिम के
+            संकेत हैं, सुरक्षा का सबूत नहीं।
+          </span>
         </Notice>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <Tabs
           tabs={TABS}
           active={tab}
@@ -93,6 +124,17 @@ export default function AppScanner() {
           label="App scanner input"
           idPrefix="app-scanner"
         />
+        <label className="flex items-center gap-2 text-sm text-ink-soft">
+          <span className="meta">Language</span>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            className="min-h-11 rounded-lg border border-line-strong bg-[var(--bg-deep)] px-2.5 text-sm text-ink"
+          >
+            <option value="en">English</option>
+            <option value="hi">हिंदी</option>
+          </select>
+        </label>
       </div>
 
       <div
@@ -104,7 +146,7 @@ export default function AppScanner() {
       <div className="mt-8 flex flex-wrap items-end gap-4">
         <div className="min-w-[16rem] flex-1">
           <label htmlFor="appname" className="label">
-            App name (optional)
+            App name (optional) <span lang="hi" className="font-normal">· ऐप का नाम (वैकल्पिक)</span>
           </label>
           <input
             id="appname"
@@ -151,7 +193,12 @@ export default function AppScanner() {
             )
           })}
         </div>
-        <p className="meta mt-3">High severity is marked in burgundy · medium in amber · tap to toggle</p>
+        <p className="meta mt-3">
+          High severity is marked in burgundy · medium in amber · tap to toggle
+          <span lang="hi" className="mt-1 block normal-case tracking-normal">
+            उच्च गंभीरता गहरे लाल रंग में · मध्यम अंबर रंग में · बदलने के लिए टैप करें
+          </span>
+        </p>
       </fieldset>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -178,8 +225,22 @@ export default function AppScanner() {
 
         {!error && !result ? (
           <div className="max-w-2xl">
-            <EmptyState icon="phone" title="No analysis yet">
+            <EmptyState
+              icon="phone"
+              title={
+                <>
+                  No analysis yet{' '}
+                  <span lang="hi" className="font-normal">
+                    · अभी कोई विश्लेषण नहीं
+                  </span>
+                </>
+              }
+            >
               Toggle the permissions the app asked for — or load the sample — then analyse.
+              <span lang="hi" className="mt-1 block">
+                ऐप ने जिन अनुमतियों की माँग की है उन्हें चुनें, या नमूना लोड करें, फिर विश्लेषण
+                करें।
+              </span>
             </EmptyState>
           </div>
         ) : null}
@@ -187,10 +248,14 @@ export default function AppScanner() {
         {result ? (
           <Spot className="card max-w-2xl p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <StatusPill tone={RISK_TONE[result.risk]}>{result.risk} risk</StatusPill>
-              <span className="font-mono text-sm text-ink-soft">Score {result.score}/100</span>
-              <span className="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft">
-                demonstration
+              <StatusPill tone={RISK_TONE[result.risk]}>
+                {result.risk} risk{' '}
+                <span lang="hi" className="font-normal normal-case tracking-normal">
+                  · {RISK_HI[result.risk]} जोखिम
+                </span>
+              </StatusPill>
+              <span className="font-mono text-sm text-ink-soft">
+                Score / <span lang="hi">स्कोर</span> {result.score}/100
               </span>
             </div>
 
@@ -208,6 +273,10 @@ export default function AppScanner() {
               >
                 <strong className="text-ink">Combination rule:</strong> a simple utility asking
                 for high-severity access is a classic malicious-app pattern.
+                <span lang="hi" className="mt-1 block">
+                  साधारण उपयोगी ऐप का उच्च-गंभीरता वाली अनुमतियाँ माँगना खतरनाक ऐप का आम पैटर्न
+                  है।
+                </span>
               </p>
             ) : null}
 
@@ -225,7 +294,14 @@ export default function AppScanner() {
                     <Icon name="alert" size={11} strokeWidth={2.4} />
                     {p.id}
                   </span>
-                  <span className="text-ink-soft">{p.note}</span>
+                  <span className="min-w-0">
+                    <span className="text-ink-soft">{p.note}</span>
+                    {PERMISSION_HI.get(p.id) ? (
+                      <span lang="hi" className="mt-0.5 block text-sm text-ink-soft">
+                        {PERMISSION_HI.get(p.id)}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -236,6 +312,13 @@ export default function AppScanner() {
                 : result.risk === 'Medium'
                   ? 'Ask whether each permission is needed for what the app claims to do. If the reason is vague, choose an alternative.'
                   : 'Nothing alarming in the selection — still install only from the official store and read reviews.'}
+              <span lang="hi" className="mt-2 block">
+                {result.risk === 'High'
+                  ? 'इंस्टॉल न करें, या अभी हटा दें। अगर पहले ही इंस्टॉल कर लिया है, तो अनजानी एक्सेसिबिलिटी या डिवाइस-एडमिन सेटिंग्स जाँचें और जो भी ओटीपी खुल गया हो उसे बदलें।'
+                  : result.risk === 'Medium'
+                    ? 'सोचें कि ऐप जो काम बताता है उसके लिए हर अनुमति ज़रूरी है या नहीं। कारण साफ़ न हो तो कोई दूसरा ऐप चुनें।'
+                    : 'चुनी गई अनुमतियों में कोई बड़ी चेतावनी नहीं है — फिर भी केवल आधिकारिक स्टोर से इंस्टॉल करें और समीक्षाएँ पढ़ें।'}
+              </span>
             </p>
           </Spot>
         ) : null}
@@ -248,7 +331,7 @@ export default function AppScanner() {
         aria-labelledby="app-scanner-tab-upload"
         hidden={tab !== 'upload'}
       >
-        <UploadPanel />
+        <UploadPanel lang={lang} />
       </div>
 
       <div
@@ -257,7 +340,7 @@ export default function AppScanner() {
         aria-labelledby="app-scanner-tab-lookup"
         hidden={tab !== 'lookup'}
       >
-        <LookupPanel />
+        <LookupPanel lang={lang} />
       </div>
     </main>
   )

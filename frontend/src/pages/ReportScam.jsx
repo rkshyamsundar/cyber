@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader, Notice, ErrorNote } from '../components/ui/kit'
 
@@ -26,8 +27,24 @@ function todayLocal() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+function prefillReport(prefill) {
+  if (!prefill) return ''
+  return [
+    'I checked a message with the Scam Checker.',
+    prefill.verdict
+      ? `Verdict: ${prefill.verdict}${prefill.score != null ? ` (${prefill.score}/100)` : ''}.`
+      : null,
+    prefill.signals?.length ? `Signals: ${prefill.signals.join('; ')}.` : null,
+    prefill.message ? `\nMessage:\n${prefill.message}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 4000)
+}
+
 export default function ReportScam() {
-  const [what, setWhat] = useState('')
+  const location = useLocation()
+  const [what, setWhat] = useState(() => prefillReport(location.state?.prefill))
   const [when, setWhen] = useState(todayLocal())
   const [channel, setChannel] = useState(CHANNELS[0])
   const [amount, setAmount] = useState('')

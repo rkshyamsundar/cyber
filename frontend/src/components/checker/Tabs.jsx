@@ -50,6 +50,11 @@ export default function Tabs({
             }`}
           >
             {tab.label}
+            {tab.labelHi ? (
+              <span lang="hi" className="ml-1.5 font-normal opacity-80">
+                · {tab.labelHi}
+              </span>
+            ) : null}
           </button>
         )
       })}

@@ -392,6 +392,37 @@
     }
   }
 
+  /* ---------- checker contrast (light text on warm stone) ---------- */
+  .checker-tool .status-ok,
+  .checker-tool .checker-ok-text {
+    color: #0c6a44;
+  }
+  .checker-tool .status-warn {
+    color: #8a5100;
+  }
+  .checker-tool .status-danger,
+  .checker-tool .checker-danger-text {
+    color: #b02417;
+  }
+  [data-theme="dark"] .checker-tool .status-ok,
+  [data-theme="dark"] .checker-tool .checker-ok-text {
+    color: var(--ok);
+  }
+  [data-theme="dark"] .checker-tool .status-warn {
+    color: var(--warn);
+  }
+  [data-theme="dark"] .checker-tool .status-danger,
+  [data-theme="dark"] .checker-tool .checker-danger-text {
+    color: var(--danger);
+  }
+
+  /* ---------- checker touch targets ---------- */
+  /* Keeps the existing chip look while meeting the 44px target. */
+  .checker-tool .btn,
+  .checker-tool [aria-label="Try an example"] button {
+    min-height: 2.75rem;
+  }
+
   /* ---------- form fields ---------- */
   .field {
     width: 100%;
@@ -1175,4 +1206,10 @@ body.is-intro {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* App Scanner: Hindi is opt-in. Hide the secondary Hindi copy unless the
+   reader picks Hindi in the language switcher. */
+[data-lang="en"] [lang="hi"] {
+  display: none;
 }

@@ -1,7 +1,8 @@
 import { FLAG_LABELS } from '../lib/checker'
+import { linkFlagLabel } from '../lib/i18n'
 import Icon from './ui/Icon'
 
-export default function LinkFlags({ flags, dense = false }) {
+export default function LinkFlags({ flags, dense = false, lang = 'en' }) {
   if (!flags || flags.length === 0) {
     return <p className="text-ink-soft">No suspicious link patterns found in what you pasted.</p>
   }
@@ -20,7 +21,9 @@ export default function LinkFlags({ flags, dense = false }) {
             <Icon name="alert" size={13} strokeWidth={2} />
             {flag.replaceAll('_', ' ')}
           </span>
-          <span className="block text-xs text-ink-soft">{FLAG_LABELS[flag]}</span>
+          <span className="block text-xs text-ink-soft">
+            {linkFlagLabel(flag, FLAG_LABELS[flag], lang)}
+          </span>
         </li>
       ))}
     </ul>

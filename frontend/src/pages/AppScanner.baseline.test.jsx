@@ -9,7 +9,7 @@ function renderScanner() {
 describe('App Scanner baseline', () => {
   it('keeps the empty state unchanged', () => {
     renderScanner()
-    expect(screen.getByText('No analysis yet').parentElement).toMatchSnapshot('empty state')
+    expect(screen.getByText(/No analysis yet/).parentElement).toMatchSnapshot('empty state')
   })
 
   it('keeps the Super Flashlight result unchanged', async () => {

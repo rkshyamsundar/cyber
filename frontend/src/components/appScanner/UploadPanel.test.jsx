@@ -40,15 +40,15 @@ describe('UploadPanel', () => {
     expect(
       await screen.findByRole('heading', { name: 'Official Flashlight (sample)' }),
     ).toBeVisible()
-    expect(screen.getByText('Safe')).toBeVisible()
-    expect(screen.getByText('Score 10/100')).toBeVisible()
-    expect(screen.getByText('Sample data')).toBeVisible()
+    expect(screen.getByText(/^Safe/)).toBeVisible()
+    expect(screen.getByText(/10\/100/)).toBeVisible()
+    expect(screen.getByText(/Sample data/)).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Start over' }))
     expect(
       screen.queryByRole('heading', { name: 'Official Flashlight (sample)' }),
     ).not.toBeInTheDocument()
-    expect(screen.getByText('No APK checked yet')).toBeVisible()
+    expect(screen.getByText(/No APK checked yet/)).toBeVisible()
   })
 
   it('shows an error and retries a failed request', async () => {
@@ -74,15 +74,15 @@ describe('UploadPanel', () => {
     const user = userEvent.setup()
     render(<AppScanner />)
 
-    await user.click(screen.getByRole('tab', { name: 'Upload APK' }))
+    await user.click(screen.getByRole('tab', { name: /Upload APK/ }))
     await user.upload(screen.getByLabelText('Upload an APK'), apk('danger.apk'))
     await user.click(screen.getByRole('button', { name: 'Analyse APK' }))
     expect(
       await screen.findByRole('heading', { name: 'Super Flashlight (sample)' }),
     ).toBeVisible()
 
-    await user.click(screen.getByRole('tab', { name: 'Check permissions' }))
-    await user.click(screen.getByRole('tab', { name: 'Upload APK' }))
+    await user.click(screen.getByRole('tab', { name: /Check permissions/ }))
+    await user.click(screen.getByRole('tab', { name: /Upload APK/ }))
 
     expect(screen.getByText('danger.apk')).toBeVisible()
     expect(screen.getByRole('heading', { name: 'Super Flashlight (sample)' })).toBeVisible()

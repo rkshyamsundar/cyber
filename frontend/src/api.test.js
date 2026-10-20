@@ -136,6 +136,48 @@ describe('api client', () => {
     expect(err.message).toMatch(/sample catalogue/i)
   })
 
+  it('calls the live lookup endpoint when the mock is off', async () => {
+    vi.stubEnv('VITE_USE_MOCK', 'false')
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(200, {
+        mode: 'lookup',
+        app: {
+          name: 'WhatsApp Messenger',
+          package_name: 'com.whatsapp',
+          developer: 'WhatsApp LLC',
+          source: 'catalog',
+        },
+        verdict: 'safe',
+        score: 15,
+        summary: 'Found on Google Play.',
+        reasons: [],
+        permissions: [],
+        checks: [],
+        fake_app: {
+          status: 'unverified',
+          expected_package: 'com.whatsapp',
+          detected_package: null,
+          expected_signer_sha256: null,
+          detected_signer_sha256: null,
+          reason: 'Listing only.',
+        },
+        hashes: null,
+        degraded: false,
+        needs_verification: true,
+        sample_data: false,
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await lookupApp('WhatsApp')
+
+    expect(result.app.package_name).toBe('com.whatsapp')
+    expect(result.sample_data).toBe(false)
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/\/api\/scan-app\/lookup$/)
+    expect(JSON.parse(options.body)).toEqual({ query: 'WhatsApp' })
+  })
+
   it('aborts an APK scan after 12 seconds', async () => {
     vi.useFakeTimers()
     vi.stubEnv('VITE_USE_MOCK', 'false')

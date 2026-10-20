@@ -341,7 +341,10 @@ export async function lookupApp(query, { signal } = {}) {
     throw new CheckError('query_too_long', 'That name is too long. Use 200 characters or fewer.', 400)
   }
 
-  if (isMockMode()) {
+  // Name lookup is live by default; the mock is kept for tests and for
+  // frontend-only demos that explicitly set VITE_USE_MOCK=true.
+  const useMockLookup = import.meta.env.VITE_USE_MOCK === 'true'
+  if (useMockLookup) {
     const { mockLookupApp } = await import('./lib/appMock')
     const { mockWait } = await import('./lib/mock')
     await mockWait(MOCK_DELAY, signal)

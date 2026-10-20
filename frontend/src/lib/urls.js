@@ -47,7 +47,6 @@ export function findUrlRanges(text) {
   for (const match of source.matchAll(MARKDOWN_LINK)) {
     const target = match[2]
     const start = match.index + match[0].indexOf(target)
-    const end = start + target.length
     const { value } = trimToken(target)
     if (!value) continue
     ranges.push({ value, start, end: start + value.length })
