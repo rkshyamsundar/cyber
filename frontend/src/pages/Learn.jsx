@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader } from '../components/ui/kit'
 
@@ -153,6 +154,15 @@ export default function Learn() {
                 <span className="text-sm font-semibold">The 5-question quiz</span>
               </a>
             </li>
+            <li>
+              <Link
+                to="/digital-arrest-trainer"
+                className="block py-1 text-emphasis transition-opacity hover:opacity-80"
+              >
+                <span className="meta block">Practise</span>
+                <span className="text-sm font-semibold">Digital Arrest Trainer</span>
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -172,6 +182,29 @@ export default function Learn() {
               </div>
             </article>
           ))}
+
+          <section
+            id="trainer"
+            className="mt-6 scroll-mt-24 border-t border-line pt-9"
+            aria-labelledby="trainer-title"
+          >
+            <p className="meta">Practise</p>
+            <h2 id="trainer-title" className="mt-2 font-display text-3xl font-medium text-ink">
+              Digital Arrest Trainer
+            </h2>
+            <p className="mt-3 max-w-[62ch] text-ink-soft">
+              Reading about the script is one thing. The trainer puts you on a fake
+              police or CBI video call, lets you make the choices, and shows you
+              exactly where the script tries to trap you.
+            </p>
+            <Link
+              to="/digital-arrest-trainer"
+              className="tlink-accent mt-4 inline-flex items-center gap-1.5 text-sm"
+            >
+              Open the trainer
+              <Icon name="arrowRight" size={15} />
+            </Link>
+          </section>
 
           <section id="quiz" className="mt-6 scroll-mt-24 border-t border-line pt-9">
             <p className="meta">Practice</p>

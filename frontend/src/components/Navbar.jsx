@@ -23,16 +23,16 @@ const GROUPS = [
     links: [
       { to: '/pause-protect', label: 'Pause & Protect', desc: 'A calm 60-second pause' },
       { to: '/report-scam', label: 'Report a Scam', desc: 'Build a ready-to-share report' },
-      { to: '/scam-radar', label: 'Scam Radar', desc: 'Patterns and official guidance' },
     ],
   },
-  {
-    label: 'Learn',
-    links: [
-      { to: '/learn', label: 'Awareness Hub', desc: 'Guides and a quick quiz' },
-      { to: '/about', label: 'About IsItAScam?', desc: 'What is real, what is not' },
-    ],
-  },
+]
+
+/* Top-level destinations, shown in the nav island and in the mobile menu.
+   Kept separate from GROUPS so the Tools dropdown can stay focused. */
+const TOP_NAV = [
+  { to: '/scam-radar', label: 'Scam Radar' },
+  { to: '/learn', label: 'Learn' },
+  { to: '/about', label: 'About' },
 ]
 
 /* ---------- notch wings ----------
@@ -94,6 +94,7 @@ function NavIsland({ toolsOpen, setToolsOpen }) {
     if (toolsOpen) return 'tools'
     if (location.pathname.startsWith('/scam-radar')) return '/scam-radar'
     if (location.pathname.startsWith('/learn')) return '/learn'
+    if (location.pathname.startsWith('/about')) return '/about'
     return null
   }, [toolsOpen, location.pathname])
 
@@ -168,22 +169,17 @@ function NavIsland({ toolsOpen, setToolsOpen }) {
           onEnter={() => setHoverKey('tools')}
           onLeave={() => setHoverKey(null)}
         />
-        <NavLink
-          to="/scam-radar"
-          className={navClass}
-          data-nav-key="/scam-radar"
-          onPointerEnter={() => setHoverKey('/scam-radar')}
-        >
-          Scam Radar
-        </NavLink>
-        <NavLink
-          to="/learn"
-          className={navClass}
-          data-nav-key="/learn"
-          onPointerEnter={() => setHoverKey('/learn')}
-        >
-          Learn
-        </NavLink>
+        {TOP_NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={navClass}
+            data-nav-key={item.to}
+            onPointerEnter={() => setHoverKey(item.to)}
+          >
+            {item.label}
+          </NavLink>
+        ))}
       </div>
     </nav>
   )
@@ -264,7 +260,7 @@ function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
             ))}
           </div>
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-            <p className="text-xs text-ink-soft">All seven safety modules, grouped by what you need.</p>
+            <p className="text-xs text-ink-soft">Five safety modules, grouped by what you need.</p>
             <Link
               to="/scam-checker"
               onClick={() => setOpen(false)}
@@ -399,6 +395,28 @@ export default function Navbar() {
                 </ul>
               </div>
             ))}
+
+            <div>
+              <p className="meta px-1">More</p>
+              <ul className="mt-1.5">
+                {TOP_NAV.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `block rounded-lg px-2 py-2 text-[0.98rem] font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-ink'
+                            : 'text-ink-soft hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
