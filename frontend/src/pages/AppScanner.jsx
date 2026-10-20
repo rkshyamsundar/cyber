@@ -5,6 +5,7 @@ import UploadPanel from '../components/appScanner/UploadPanel'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
 import { isMockMode } from '../api'
+import { scorePermissions } from '../lib/appRisk'
 
 const PERMISSIONS = [
   { id: 'READ_SMS', level: 'high', note: 'Can read incoming messages, including one-time codes.' },
@@ -20,8 +21,6 @@ const PERMISSIONS = [
   { id: 'ACCESS_FINE_LOCATION', level: 'medium', note: 'Precise location tracking.' },
 ]
 
-const UTILITY_WORDS = /flashlight|torch|wallpaper|calculator|ringtone|voice recorder/i
-
 const RISK_TONE = { High: 'danger', Medium: 'warn', Low: 'ok' }
 
 const TABS = [
@@ -31,14 +30,7 @@ const TABS = [
 ]
 
 function analyse(name, picked) {
-  const flagged = PERMISSIONS.filter((p) => picked.includes(p.id))
-  const high = flagged.filter((p) => p.level === 'high').length
-  const medium = flagged.length - high
-  let score = Math.min(100, high * 25 + medium * 10)
-  const combo = high > 0 && UTILITY_WORDS.test(name)
-  if (combo) score = Math.min(100, score + 20)
-  const risk = score >= 60 ? 'High' : score >= 30 ? 'Medium' : 'Low'
-  return { flagged, high, medium, score, risk, combo }
+  return scorePermissions(name, picked, PERMISSIONS)
 }
 
 export default function AppScanner() {
