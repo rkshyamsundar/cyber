@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import Tabs from '../components/checker/Tabs'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
+import { isMockMode } from '../api'
 
 const PERMISSIONS = [
   { id: 'READ_SMS', level: 'high', note: 'Can read incoming messages, including one-time codes.' },
@@ -20,6 +22,12 @@ const UTILITY_WORDS = /flashlight|torch|wallpaper|calculator|ringtone|voice reco
 
 const RISK_TONE = { High: 'danger', Medium: 'warn', Low: 'ok' }
 
+const TABS = [
+  { id: 'permissions', label: 'Check permissions' },
+  { id: 'upload', label: 'Upload APK' },
+  { id: 'lookup', label: 'Check by name/package' },
+]
+
 function analyse(name, picked) {
   const flagged = PERMISSIONS.filter((p) => picked.includes(p.id))
   const high = flagged.filter((p) => p.level === 'high').length
@@ -32,6 +40,7 @@ function analyse(name, picked) {
 }
 
 export default function AppScanner() {
+  const [tab, setTab] = useState('permissions')
   const [name, setName] = useState('')
   const [picked, setPicked] = useState([])
   const [result, setResult] = useState(null)
@@ -76,12 +85,28 @@ export default function AppScanner() {
 
       <div className="mt-6 max-w-3xl">
         <Notice tone="warning" title="Demonstration analysis">
-          This build has no APK upload or package-lookup backend. The verdict below is computed from
-          the permissions you select, using the same risk design as the project — not from a real
-          app listing.
+          {isMockMode()
+            ? 'This demo uses sample app data for APK uploads and lookups; permission checks are computed in your browser. Results show risk indicators, not proof of safety.'
+            : 'Files are used for this check only and are not stored. Results show risk indicators, not proof of safety.'}
         </Notice>
       </div>
 
+      <div className="mt-8">
+        <Tabs
+          tabs={TABS}
+          active={tab}
+          onChange={setTab}
+          label="App scanner input"
+          idPrefix="app-scanner"
+        />
+      </div>
+
+      <div
+        id="app-scanner-panel-permissions"
+        role="tabpanel"
+        aria-labelledby="app-scanner-tab-permissions"
+        hidden={tab !== 'permissions'}
+      >
       <div className="mt-8 flex flex-wrap items-end gap-4">
         <div className="min-w-[16rem] flex-1">
           <label htmlFor="appname" className="label">
@@ -220,6 +245,31 @@ export default function AppScanner() {
             </p>
           </Spot>
         ) : null}
+      </div>
+      </div>
+
+      <div
+        id="app-scanner-panel-upload"
+        role="tabpanel"
+        aria-labelledby="app-scanner-tab-upload"
+        hidden={tab !== 'upload'}
+        className="mt-8 max-w-2xl"
+      >
+        <EmptyState icon="file" title="Upload APK">
+          The APK upload panel is being built in the next step.
+        </EmptyState>
+      </div>
+
+      <div
+        id="app-scanner-panel-lookup"
+        role="tabpanel"
+        aria-labelledby="app-scanner-tab-lookup"
+        hidden={tab !== 'lookup'}
+        className="mt-8 max-w-2xl"
+      >
+        <EmptyState icon="search" title="Check by name or package">
+          The name and package lookup panel is being built in the next step.
+        </EmptyState>
       </div>
     </main>
   )
