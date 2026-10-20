@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Tabs from '../components/checker/Tabs'
+import UploadPanel from '../components/appScanner/UploadPanel'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
 import { isMockMode } from '../api'
@@ -253,11 +254,8 @@ export default function AppScanner() {
         role="tabpanel"
         aria-labelledby="app-scanner-tab-upload"
         hidden={tab !== 'upload'}
-        className="mt-8 max-w-2xl"
       >
-        <EmptyState icon="file" title="Upload APK">
-          The APK upload panel is being built in the next step.
-        </EmptyState>
+        <UploadPanel />
       </div>
 
       <div
