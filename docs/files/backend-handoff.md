@@ -31,6 +31,8 @@ The frontend has contract-shaped mock functions for APK upload and name/package 
 ```
 `message` must be short, safe to display, and free of stack traces. The frontend prefers `code`, then `error`, then `HTTP_<status>`.
 
+## Bank helpline dataset pending from the project owner; wire it in via GET /api/banks/helplines or replace the placeholder file, then run the validation script.
+
 ## Acceptance checks
 - `{ "text": "This is CBI. A case is registered against you. Stay on the video call and transfer Rs 50,000 for verification. Do not tell anyone." }` -> `verdict: "scam"`, high score, digital-arrest reasons.
 - `{ "text": "SBI KYC ALERT: Your account will be blocked. Update KYC immediately at sbi-kyc.xyz/login" }` -> `suspicious` or `scam`, with `urls_found` entry for `sbi-kyc.xyz`.

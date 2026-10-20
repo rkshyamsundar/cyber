@@ -18,6 +18,7 @@ import ReportScam from './pages/ReportScam'
 import ScamRadar from './pages/ScamRadar'
 import Learn from './pages/Learn'
 import About from './pages/About'
+import Step3Guide from './pages/Step3Guide'
 
 function Layout() {
   const location = useLocation()
@@ -102,6 +103,7 @@ export default function App() {
         <Route path="/pause-protect" element={<PauseProtect />} />
         <Route path="/report-scam" element={<ReportScam />} />
         <Route path="/report-help" element={<ReportScam />} />
+        <Route path="/step3" element={<Step3Guide />} />
         <Route path="/scam-radar" element={<ScamRadar />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/about" element={<About />} />

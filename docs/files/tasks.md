@@ -71,6 +71,17 @@ Priority: **P0** = MVP, **P1** = important, **P2** = stretch. Roles: **FE/3D**, 
 - [ ] P0 Deploy or local run script + README
 - [ ] **Feature freeze at hour 21**
 
+## Phase 5b — Bank Helpline & Step 3 Guide (new)
+- [ ] P0 FE: Create `frontend/src/data/bankHelplines.placeholder.json` with bank names/aliases, `helpline_247: null`, and placeholder schema
+- [ ] P0 FE: Add `getBankHelplines()` to API client (`frontend/src/api.js`); mock returns placeholder; document `GET /api/banks/helplines` in `api-contract.md`
+- [ ] P0 FE: Build bank search UI with type-ahead fuzzy matching on name/aliases, keyboard/screen-reader support, "My bank isn't listed" manual entry; show friendly "number will appear here" state when `helpline_247` is null; Call button disabled with fallback copy
+- [ ] P0 FE: Define dataset schema in `docs/bank-dataset-spec.md`; add validation script `scripts/validateBankData.js`
+- [ ] P0 FE: Tests use fixture data with fake numbers ("000 0000 0000", marked FIXTURE); test Call button, tel: links, search, no-number state, manual "not listed" entry, validation script
+- [ ] P0 FE: Step 3 ("File on the government portal") opens with step-by-step guide first; scam-type picker tailors hints; "Open cybercrime.gov.in" button after guide; copy-ready answers panel; `src/data/portalGuide.json` for portal wording
+- [ ] P0 FE: Safety copy ("Never call a number from a message or an ad. Use the number on your card or this list.") preserved; "verified on <date>" and source link shown only when fields exist
+- [ ] P0 Docs: Update `docs/tasks.md`, `docs/memory.md`, `docs/backend-handoff.md` with new items
+- [ ] P0 BE: Bank helpline dataset pending from project owner; wire in via `GET /api/banks/helplines` or replace placeholder, then run validation script
+
 ## Phase 6 (21-24h)
 - [ ] P0 Rehearse demo x3, record backup video
 - [ ] P0 Finalize pitch, submission

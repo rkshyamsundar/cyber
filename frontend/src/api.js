@@ -377,3 +377,18 @@ export async function getStats() {
   if (!res.ok) return null
   return res.json().catch(() => null)
 }
+
+export async function getBankHelplines() {
+  if (isMockMode()) {
+    const { getBankHelplinesMock } = await import('./lib/mock')
+    return getBankHelplinesMock()
+  }
+  let res
+  try {
+    res = await fetch(`${BASE}/api/banks/helplines`)
+  } catch {
+    return null
+  }
+  if (!res.ok) return null
+  return res.json().catch(() => null)
+}
