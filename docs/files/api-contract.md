@@ -27,9 +27,45 @@ Response `200`:
   ],
   "link_flags": ["shortened_url", "ip_host", "no_https", "lookalike_domain"],
   "advice": "Plain-language next step",
-  "explanation": "Optional LLM explanation or null"
+  "explanation": "Optional LLM explanation or null",
+  "degraded": false,
+  "highlights": [
+    { "start": 0, "end": 12, "kind": "reason", "label": "Claims to be a government officer" },
+    { "start": 20, "end": 40, "kind": "link", "label": "Link in the message" }
+  ],
+  "urls_found": [
+    {
+      "url": "http://sbi-kyc.xyz/login",
+      "domain": "sbi-kyc.xyz",
+      "imitates": "SBI",
+      "domain_age_days": null,
+      "shortened": false,
+      "redirects": [],
+      "https": false,
+      "flags": ["lookalike_domain", "suspicious_tld", "no_https"],
+      "reason": "The domain copies SBI's name but is not sbi.co.in. It is not encrypted (no https)."
+    }
+  ]
 }
 ```
+
+Field notes:
+- `degraded` is `true` when online enrichment (domain age, redirect chain) could not run; the UI then says the result is based on the message itself.
+- `highlights` are character offsets into the submitted `text`. Clients must ignore out-of-range or overlapping entries. `kind` is `reason` or `link`. If omitted, the client highlights matched `reasons[].evidence` and URLs itself.
+- `urls_found` contains one entry per deduplicated URL, including URLs extracted from `text` and the optional `url` field. `domain_age_days` may be `null` ("age unknown"). `redirects` lists known hops; empty means none known.
+- `verdict: "scam"` is displayed as **Dangerous** in the UI. The wire value stays `scam` for backward compatibility.
+
+## POST /api/check/screenshot
+`multipart/form-data` with one file field named `file`.
+
+Allowed: `image/png`, `image/jpeg`; max 5 MB. The image is processed for text extraction only and must not be stored or logged.
+
+Response `200`:
+```json
+{ "text": "extracted text (<= 5000 chars)", "degraded": false, "engine": "ocr" }
+```
+
+If no text is found, return `400` with `{ "error": "no_text", "code": "NO_TEXT_FOUND", "message": "Please paste the text instead." }`.
 
 ## POST /api/scan-app
 Request:
@@ -51,10 +87,11 @@ Response `200`:
 ```
 
 ## Errors (all endpoints)
-Status `400` or `422`:
+Status `400`, `413`, `422` or `5xx`:
 ```json
-{ "error": "invalid_input", "message": "Human-readable message" }
+{ "error": "invalid_input", "code": "TEXT_TOO_LONG", "message": "Human-readable message" }
 ```
+`code` is optional and machine-readable. `message` is safe to show to a person and must never contain a stack trace or internal detail. Clients show their own friendly copy for `5xx` and keep the user's input.
 
 ## Stretch (do not build before Phase 4 exits)
 - `POST /api/reports` `{ "kind": "number|link|app", "value": "string", "note": "string?" }` -> `201 { "id": "string" }`
