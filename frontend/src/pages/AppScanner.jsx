@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Tabs from '../components/checker/Tabs'
+import LookupPanel from '../components/appScanner/LookupPanel'
 import UploadPanel from '../components/appScanner/UploadPanel'
 import Icon from '../components/ui/Icon'
 import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
@@ -263,11 +264,8 @@ export default function AppScanner() {
         role="tabpanel"
         aria-labelledby="app-scanner-tab-lookup"
         hidden={tab !== 'lookup'}
-        className="mt-8 max-w-2xl"
       >
-        <EmptyState icon="search" title="Check by name or package">
-          The name and package lookup panel is being built in the next step.
-        </EmptyState>
+        <LookupPanel />
       </div>
     </main>
   )
