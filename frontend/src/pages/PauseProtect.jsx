@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, PageHeader } from '../components/ui/kit'
+import Icon from '../components/ui/Icon'
 
 const DURATION = 60
 
@@ -58,53 +60,45 @@ export default function PauseProtect() {
   }
 
   const pct = ((DURATION - left) / DURATION) * 100
+  const state = finished ? 'Pause complete' : running ? 'Pausing…' : 'One minute, no input needed'
 
   return (
-    <main className="wrap section !py-14">
-      <p className="meta">Module 04 · Pause &amp; Protect</p>
-      <h1 className="h-section mt-3">Pause before the payment</h1>
-      <p className="lede mt-4 text-cream/80">
-        Scams are built to stop you from pausing. Take sixty calm seconds here, then walk
-        through four steps before any money moves.
-      </p>
+    <main className="wrap section">
+      <PageHeader
+        eyebrow="Module 04 · Pause & Protect"
+        title="Pause before the payment"
+        lede="Scams are built to stop you from pausing. Take sixty calm seconds here, then walk through four steps before any money moves."
+      />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      <div className="mt-10 grid gap-8 lg:grid-cols-12">
         <section aria-label="Pause timer" className="lg:col-span-5">
-          <div className="panel-dark p-8 text-center">
-            <p className="meta">{finished ? 'Pause complete' : running ? 'Pausing…' : 'One minute, no input needed'}</p>
+          <div className="card p-8 text-center">
+            <p className="meta">{state}</p>
             <p
-              className="mt-3 font-mono text-[4.5rem] leading-none font-medium text-cream tabular-nums"
+              className="mt-3 font-mono text-[4.5rem] leading-none font-medium text-ink tabular-nums"
               role="timer"
               aria-live="off"
             >
-              0:{String(left).padStart(2, '0')}
+              {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </p>
-            <div className="mx-auto mt-5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-cream/15">
+            <div className="mx-auto mt-5 h-2 w-full max-w-xs overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_14%,transparent)]">
               <div
-                className="h-full rounded-full bg-amber transition-[width] duration-1000 ease-linear"
+                className="h-full rounded-full bg-[var(--emphasis)] transition-[width] duration-1000 ease-linear"
                 style={{ width: `${pct}%` }}
               />
             </div>
 
             <div className="mt-6 flex justify-center gap-3">
-              {!running && !finished && (
-                <button type="button" onClick={start} className="btn btn-solid">
-                  Start the 60-second pause
-                </button>
-              )}
-              {running && (
-                <button type="button" onClick={reset} className="btn btn-outline">
+              {!running && !finished ? <Button onClick={start}>Start the 60-second pause</Button> : null}
+              {running ? (
+                <Button variant="outline" onClick={reset}>
                   Stop timer
-                </button>
-              )}
-              {finished && (
-                <button type="button" onClick={start} className="btn btn-solid">
-                  Pause again
-                </button>
-              )}
+                </Button>
+              ) : null}
+              {finished ? <Button onClick={start}>Pause again</Button> : null}
             </div>
 
-            <p className="mt-5 min-h-[3rem] text-cream/75">
+            <p className="mt-5 min-h-[3rem] text-ink-soft">
               {finished
                 ? 'You paused. Now use the four steps — nobody is waiting on the other end of a real investigation.'
                 : running
@@ -115,33 +109,36 @@ export default function PauseProtect() {
         </section>
 
         <section aria-labelledby="calm-title" className="lg:col-span-6 lg:col-start-7">
-          <h2 id="calm-title" className="font-display text-2xl font-semibold">
+          <h2 id="calm-title" className="h-sub text-ink">
             Four steps while you pause
           </h2>
           <ol className="mt-5 space-y-5">
             {CALM_STEPS.map((s, i) => (
-              <li key={s.title} className="flex gap-4 border-l-2 border-cream/25 pl-4">
-                <span className="font-display text-2xl font-semibold text-amber" aria-hidden="true">
+              <li key={s.title} className="flex gap-4 border-l-2 border-line-strong pl-4">
+                <span className="font-display text-2xl font-semibold text-emphasis" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div>
-                  <h3 className="text-lg font-semibold text-cream">{s.title}</h3>
-                  <p className="mt-1 text-cream/75">{s.body}</p>
+                  <h3 className="text-lg font-semibold text-ink">{s.title}</h3>
+                  <p className="mt-1 text-ink-soft">{s.body}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <p className="mt-7 text-cream/75">
-            Money already gone?{' '}
-            <Link to="/report-scam" className="font-semibold underline underline-offset-4 hover:text-cream">
-              Open the first-minutes checklist
-            </Link>
-            , or{' '}
-            <Link to="/#emergency" className="font-semibold underline underline-offset-4 hover:text-cream">
-              go to emergency help
-            </Link>
-            .
+          <p className="mt-7 flex items-center gap-2 text-ink-soft">
+            <Icon name="info" size={17} />
+            <span>
+              Money already gone?{' '}
+              <Link to="/report-scam" className="tlink font-semibold">
+                Open the first-minutes checklist
+              </Link>
+              , or{' '}
+              <Link to="/#emergency" className="tlink font-semibold">
+                go to emergency help
+              </Link>
+              .
+            </span>
           </p>
         </section>
       </div>

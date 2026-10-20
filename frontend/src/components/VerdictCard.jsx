@@ -1,25 +1,9 @@
+import { StatusPill } from './ui/kit'
+
 const VERDICT_STYLE = {
-  safe: {
-    title: 'Safe-looking',
-    badge: 'bg-forest text-cream',
-    border: 'border-l-forest',
-    heading: 'text-forest',
-    marker: 'bg-forest',
-  },
-  suspicious: {
-    title: 'Suspicious',
-    badge: 'bg-amber text-forest',
-    border: 'border-l-amber',
-    heading: 'text-forest',
-    marker: 'bg-amber',
-  },
-  scam: {
-    title: 'Dangerous',
-    badge: 'bg-burgundy text-cream',
-    border: 'border-l-burgundy',
-    heading: 'text-burgundy',
-    marker: 'bg-burgundy',
-  },
+  safe: { title: 'Safe-looking', tone: 'ok' },
+  suspicious: { title: 'Suspicious', tone: 'warn' },
+  scam: { title: 'Dangerous', tone: 'danger' },
 }
 
 const TYPE_LABELS = {
@@ -30,23 +14,23 @@ const TYPE_LABELS = {
   unknown: 'No clear scam pattern',
 }
 
-function ScoreGauge({ score, marker }) {
+function ScoreGauge({ score }) {
   const pct = Math.max(2, Math.min(98, score))
   return (
     <div className="mt-4">
       <div className="relative">
         <div className="flex h-2 overflow-hidden rounded-full" aria-hidden="true">
-          <span className="flex-1 bg-forest/70" />
-          <span className="flex-1 bg-amber" />
-          <span className="flex-1 bg-burgundy" />
+          <span className="flex-1" style={{ background: 'color-mix(in srgb, var(--ok) 70%, transparent)' }} />
+          <span className="flex-1" style={{ background: 'var(--warn)' }} />
+          <span className="flex-1" style={{ background: 'var(--danger)' }} />
         </div>
         <span
-          className={`absolute -top-[3px] h-[22px] w-[3px] rounded-sm ${marker}`}
+          className="absolute -top-[3px] h-[22px] w-[3px] rounded-sm bg-[var(--ink)]"
           style={{ left: `calc(${pct}% - 1.5px)` }}
           aria-hidden="true"
         />
       </div>
-      <div className="mt-1.5 flex justify-between font-mono text-[0.7rem] text-forest/60">
+      <div className="meta mt-1.5 flex justify-between">
         <span>0 safe</span>
         <span>30 suspicious</span>
         <span>60 dangerous</span>
@@ -56,53 +40,65 @@ function ScoreGauge({ score, marker }) {
   )
 }
 
-export default function VerdictCard({ result }) {
+export default function VerdictCard({ result, compact = false }) {
   const style = VERDICT_STYLE[result.verdict] || VERDICT_STYLE.safe
   const textReasons = result.reasons.filter(
     (r) => !result.link_flags.includes(r.code.toLowerCase()),
   )
+  const shown = compact ? textReasons.slice(0, 2) : textReasons
 
   return (
     <article
-      className={`rounded-xl border border-forest/25 border-l-8 ${style.border} bg-cream p-6 text-forest shadow-xl`}
+      className="rounded-2xl border border-line bg-surface p-6 shadow-xl"
       aria-labelledby="verdict-title"
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`rounded-full px-3 py-1 text-sm font-bold uppercase tracking-wide ${style.badge}`}>
-          {style.title}
-        </span>
-        <span className="font-mono text-sm text-forest/70">Risk score {result.score}/100</span>
+        <StatusPill tone={style.tone}>{style.title}</StatusPill>
+        <span className="font-mono text-sm text-ink-soft">Risk score {result.score}/100</span>
       </div>
 
-      <h2 id="verdict-title" className={`mt-3 font-display text-3xl font-semibold ${style.heading}`}>
+      <h2 id="verdict-title" className="h-section mt-3 text-ink">
         {style.title}
       </h2>
-      <p className="mt-1 text-lg font-semibold">{TYPE_LABELS[result.scam_type]}</p>
+      <p className="mt-1 text-lg font-semibold text-ink">{TYPE_LABELS[result.scam_type]}</p>
 
-      <ScoreGauge score={result.score} marker={style.marker} />
+      {compact ? null : <ScoreGauge score={result.score} />}
 
-      {textReasons.length > 0 ? (
+      {shown.length > 0 ? (
         <>
-          <h3 className="mt-5 text-lg font-bold">Why we flagged this</h3>
+          <h3 className="mt-5 h-sub text-ink">Why we flagged this</h3>
           <ul className="mt-2 space-y-2">
-            {textReasons.map((r, i) => (
+            {shown.map((r, i) => (
               <li key={`${r.code}-${i}`} className="leading-relaxed">
-                <span className="font-semibold">{r.label}.</span>{' '}
-                <mark className="rounded bg-amber/60 px-1 text-forest">
+                <span className="font-semibold text-ink">{r.label}.</span>{' '}
+                <mark
+                  className="rounded px-1 text-ink"
+                  style={{ background: 'color-mix(in srgb, var(--warn) 28%, transparent)' }}
+                >
                   &ldquo;{r.evidence}&rdquo;
                 </mark>
               </li>
             ))}
           </ul>
+          {compact && textReasons.length > shown.length ? (
+            <p className="meta mt-2">
+              + {textReasons.length - shown.length} more indicator
+              {textReasons.length - shown.length > 1 ? 's' : ''} on the full report
+            </p>
+          ) : null}
         </>
       ) : (
-        <p className="mt-5 leading-relaxed">
+        <p className="mt-5 leading-relaxed text-ink">
           Nothing in the wording matched our scam patterns.
         </p>
       )}
 
-      <h3 className="mt-5 text-lg font-bold">What to do</h3>
-      <p className="mt-1 leading-relaxed">{result.advice}</p>
+      <h3 className="mt-5 h-sub text-ink">What to do</h3>
+      <p className="mt-1 leading-relaxed text-ink-soft">{result.advice}</p>
+
+      <p className="meta mt-4 border-t border-line pt-3">
+        Risk indicators, not a guarantee. When in doubt, don&rsquo;t pay or click.
+      </p>
     </article>
   )
 }

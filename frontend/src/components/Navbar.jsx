@@ -1,87 +1,127 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SimpleModeToggle from './SimpleModeToggle'
+import ThemeToggle from './ThemeToggle'
+import Wordmark from './Wordmark'
+import Icon from './ui/Icon'
+import { Button } from './ui/kit'
 
-const TOOL_LINKS = [
-  { to: '/scam-checker', label: 'Scam Checker' },
-  { to: '/digital-arrest-trainer', label: 'Digital Arrest Trainer' },
-  { to: '/app-scanner', label: 'App Safety Scanner' },
-  { to: '/pause-protect', label: 'Pause & Protect' },
-  { to: '/report-scam', label: 'Report a Scam' },
+const GROUPS = [
+  {
+    label: 'Check & verify',
+    links: [
+      { to: '/scam-checker', label: 'Scam Checker', desc: 'Paste a message or link' },
+      { to: '/app-scanner', label: 'App Safety Scanner', desc: 'Review app permissions' },
+      { to: '/digital-arrest-trainer', label: 'Digital Arrest Trainer', desc: 'Practise the call' },
+    ],
+  },
+  {
+    label: 'Act & recover',
+    links: [
+      { to: '/pause-protect', label: 'Pause & Protect', desc: 'A calm 60-second pause' },
+      { to: '/report-scam', label: 'Report a Scam', desc: 'Build a ready-to-share report' },
+      { to: '/scam-radar', label: 'Scam Radar', desc: 'Patterns and official guidance' },
+    ],
+  },
+  {
+    label: 'Learn',
+    links: [
+      { to: '/learn', label: 'Awareness Hub', desc: 'Guides and a quick quiz' },
+      { to: '/about', label: 'About IsItAScam?', desc: 'What is real, what is not' },
+    ],
+  },
 ]
 
 function navClass({ isActive }) {
-  return isActive
-    ? 'nav-link nav-link-active'
-    : 'nav-link'
+  return isActive ? 'nav-link nav-link-active' : 'nav-link'
 }
 
-function ToolsMenu({ open, onToggle, onNavigate }) {
+function ToolsMenu({ open, setOpen }) {
   const ref = useRef(null)
+  const triggerRef = useRef(null)
 
   useEffect(() => {
-    if (!open) return
-    function onDocClick(e) {
-      if (ref.current && !ref.current.contains(e.target)) onToggle(false)
+    if (!open) return undefined
+    function onDocPointer(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
     function onKey(e) {
-      if (e.key === 'Escape') onToggle(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
-    document.addEventListener('click', onDocClick)
+    document.addEventListener('pointerdown', onDocPointer)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('click', onDocClick)
+      document.removeEventListener('pointerdown', onDocPointer)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open, onToggle])
+  }, [open, setOpen])
 
   return (
     <div ref={ref} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
-        aria-haspopup="menu"
-        onClick={() => onToggle(!open)}
-        className={`nav-link inline-flex items-center gap-1 ${open ? 'nav-link-active' : ''}`}
+        aria-controls="tools-panel"
+        onClick={() => setOpen(!open)}
+        className={`nav-link ${open ? 'nav-link-active' : ''}`}
       >
         Tools
-        <svg width="10" height="7" viewBox="0 0 10 7" aria-hidden="true" className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
+        <Icon
+          name="chevronDown"
+          size={14}
+          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
       </button>
-      {open && (
-        <ul
-          role="menu"
-          className="absolute left-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#334155] bg-[#1E293B] p-2 shadow-2xl"
+
+      {open ? (
+        <div
+          id="tools-panel"
+          className="absolute left-0 top-full z-50 mt-2 w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-[var(--bg)] p-5 shadow-2xl"
         >
-          {TOOL_LINKS.map((t, i) => (
-            <li key={t.to} role="none">
-              <NavLink
-                to={t.to}
-                role="menuitem"
-                onClick={() => {
-                  onNavigate()
-                  onToggle(false)
-                }}
-                className={({ isActive }) =>
-                  `flex items-center justify-between rounded-xl px-3 py-2.5 text-[0.95rem] transition-colors ${
-                    isActive
-                      ? 'bg-cream/12 font-semibold text-cream'
-                      : 'text-cream/80 hover:bg-cream/8 hover:text-cream'
-                  }`
-                }
-              >
-                {t.label}
-                {i === 0 && (
-                  <span className="rounded-full bg-cream/12 px-2 py-0.5 font-mono text-[0.65rem] text-cream/70">
-                    primary
-                  </span>
-                )}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      )}
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
+            {GROUPS.map((group) => (
+              <div key={group.label}>
+                <p className="meta">{group.label}</p>
+                <ul className="mt-2 space-y-0.5">
+                  {group.links.map((link) => (
+                    <li key={link.to}>
+                      <NavLink
+                        to={link.to}
+                        onClick={() => setOpen(false)}
+                        className={({ isActive }) =>
+                          `block rounded-lg px-2 py-1.5 transition-colors ${
+                            isActive
+                              ? 'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]'
+                              : 'hover:bg-[color-mix(in_srgb,var(--ink)_7%,transparent)]'
+                          }`
+                        }
+                      >
+                        <span className="block text-sm font-bold text-ink">{link.label}</span>
+                        <span className="block text-xs text-ink-soft">{link.desc}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <p className="text-xs text-ink-soft">All seven safety modules, grouped by what you need.</p>
+            <Link
+              to="/scam-checker"
+              onClick={() => setOpen(false)}
+              className="tlink-accent text-sm"
+            >
+              Check a scam
+            </Link>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -90,114 +130,131 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const location = useLocation()
+  const menuButtonRef = useRef(null)
+  const headerRef = useRef(null)
+
+  // Hide the bar on scroll-down, bring it back on scroll-up.
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return undefined
+    const trigger = ScrollTrigger.create({
+      start: 'top -90',
+      end: 99999,
+      onUpdate: (self) => {
+        const hidden = self.direction === 1 && window.scrollY > 320
+        header.classList.toggle('is-hidden', hidden && !mobileOpen)
+      },
+    })
+    return () => trigger.kill()
+  }, [mobileOpen])
 
   useEffect(() => {
     setMobileOpen(false)
     setToolsOpen(false)
   }, [location.pathname])
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [mobileOpen])
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#334155] bg-[#1E293B]/92 backdrop-blur-md">
-      <nav aria-label="Main" className="wrap flex h-16 w-full items-center">
-        <div className="flex w-full items-center justify-between px-0 sm:px-2">
-          <div className="flex flex-1 justify-start">
-            <Link to="/" className="flex items-baseline gap-2 leading-none" aria-label="Kavach Scam Shield, home">
-              <span className="font-display text-[1.35rem] font-semibold tracking-tight text-cream">
-                Kavach
-              </span>
-              <span className="hidden font-mono text-[0.7rem] text-cream/60 sm:inline">
-                scam shield
-              </span>
-            </Link>
-          </div>
+    <header ref={headerRef} className="site-nav">
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <Wordmark />
 
-          <div className="hidden flex-1 items-center justify-center gap-6 md:flex">
-            <ul className="flex items-center gap-1">
-              <li>
-                <NavLink to="/" end className={navClass}>
-                  Home
-                </NavLink>
-              </li>
-              <li>
-                <ToolsMenu open={toolsOpen} onToggle={setToolsOpen} onNavigate={() => {}} />
-              </li>
-              <li>
-                <NavLink to="/scam-radar" className={navClass}>
-                  Scam Radar
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/learn" className={navClass}>
-                  Learn
-                </NavLink>
-              </li>
-            </ul>
-          </div>
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <ToolsMenu open={toolsOpen} setOpen={setToolsOpen} />
+          <NavLink to="/scam-radar" className={navClass}>
+            Scam Radar
+          </NavLink>
+          <NavLink to="/learn" className={navClass}>
+            Learn
+          </NavLink>
+        </nav>
 
-          <div className="flex flex-1 items-center justify-end gap-3">
-            <div className="hidden sm:block">
-              <SimpleModeToggle />
-            </div>
-            <Link to="/#emergency" className="btn btn-danger !px-4 !py-2 !text-sm">
-              Emergency Help
-            </Link>
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cream/25 text-cream md:hidden"
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-menu"
-              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMobileOpen((v) => !v)}
-            >
-              <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
-                {mobileOpen ? (
-                  <path d="M2 2l14 10M16 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                ) : (
-                  <path d="M0 1h18M0 7h18M0 13h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                )}
-              </svg>
-            </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          <div className="hidden xl:block">
+            <SimpleModeToggle compact />
           </div>
+          <Button to="/scam-checker" size="sm" variant="primary" className="hidden sm:inline-flex">
+            Check a scam
+            <Icon name="arrowRight" size={16} />
+          </Button>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink lg:hidden"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <Icon name={mobileOpen ? 'close' : 'menu'} size={19} />
+          </button>
         </div>
-      </nav>
+      </div>
 
-      {mobileOpen && (
-        <div id="mobile-menu" className="border-t border-[#334155] bg-[#1E293B] px-4 pb-5 pt-3 md:hidden">
-          <ul className="flex flex-col gap-1">
-            <li>
-              <NavLink to="/" end className={navClass}>
-                Home
-              </NavLink>
-            </li>
-            <li className="mt-2 px-3 pb-1 font-mono text-[0.7rem] text-cream/55">Tools</li>
-            {TOOL_LINKS.map((t) => (
-              <li key={t.to}>
-                <NavLink to={t.to} className={({ isActive }) => `nav-link !pl-6 ${isActive ? 'nav-link-active' : ''}`}>
-                  {t.label}
-                </NavLink>
-              </li>
+      {mobileOpen ? (
+        <div
+          id="mobile-menu"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-[var(--bg)] px-4 pb-6 pt-4 lg:hidden"
+        >
+          <Button to="/scam-checker" variant="primary" className="w-full" onClick={() => setMobileOpen(false)}>
+            Check a scam
+            <Icon name="arrowRight" size={16} />
+          </Button>
+
+          <div className="mt-5 space-y-5">
+            {GROUPS.map((group) => (
+              <div key={group.label}>
+                <p className="meta px-1">{group.label}</p>
+                <ul className="mt-1.5">
+                  {group.links.map((link) => (
+                    <li key={link.to}>
+                      <NavLink
+                        to={link.to}
+                        className={({ isActive }) =>
+                          `flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 ${
+                            isActive
+                              ? 'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-ink'
+                              : 'text-ink-soft hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink'
+                          }`
+                        }
+                      >
+                        <span className="text-[0.98rem] font-semibold">{link.label}</span>
+                        <span className="text-right text-xs text-ink-soft">{link.desc}</span>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-            <li className="mt-2">
-              <NavLink to="/scam-radar" className={navClass}>
-                Scam Radar
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/learn" className={navClass}>
-                Learn
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/about" className={navClass}>
-                About
-              </NavLink>
-            </li>
-            <li className="mt-3 border-t border-cream/12 pt-3">
-              <SimpleModeToggle />
-            </li>
-          </ul>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+            <SimpleModeToggle />
+            <Link
+              to="/#emergency"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-2 text-sm font-bold"
+              style={{ color: 'var(--danger)' }}
+            >
+              Emergency help
+              <Icon name="arrowRight" size={15} />
+            </Link>
+          </div>
         </div>
-      )}
+      ) : null}
     </header>
   )
 }

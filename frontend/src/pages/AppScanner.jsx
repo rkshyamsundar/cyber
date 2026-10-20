@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Icon from '../components/ui/Icon'
+import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
 
 const PERMISSIONS = [
   { id: 'READ_SMS', level: 'high', note: 'Can read incoming messages, including one-time codes.' },
@@ -15,6 +17,8 @@ const PERMISSIONS = [
 ]
 
 const UTILITY_WORDS = /flashlight|torch|wallpaper|calculator|ringtone|voice recorder/i
+
+const RISK_TONE = { High: 'danger', Medium: 'warn', Low: 'ok' }
 
 function analyse(name, picked) {
   const flagged = PERMISSIONS.filter((p) => picked.includes(p.id))
@@ -55,24 +59,32 @@ export default function AppScanner() {
     setResult(analyse('Super Flashlight', ['READ_SMS', 'BIND_ACCESSIBILITY_SERVICE']))
   }
 
-  return (
-    <main className="wrap section !py-14">
-      <p className="meta">Module 03 · App Safety Scanner</p>
-      <h1 className="h-section mt-3">App Safety Scanner</h1>
-      <p className="lede mt-4 text-cream/80">
-        Select the permissions an app requests and see what they actually allow — in plain
-        words, with the combinations that turn a utility app into a risk.
-      </p>
+  function clearAll() {
+    setPicked([])
+    setName('')
+    setResult(null)
+    setError('')
+  }
 
-      <div role="note" className="mt-6 rounded-2xl border-l-[6px] border-l-amber border border-cream/15 bg-cream/6 p-5 text-cream/85">
-        <strong className="text-cream">Demonstration analysis.</strong> This build has no APK
-        upload or package-lookup backend. The verdict below is computed from the permissions you
-        select, using the same risk design as the project — not from a real app listing.
+  return (
+    <main className="wrap section">
+      <PageHeader
+        eyebrow="Module 03 · App Safety Scanner"
+        title="App Safety Scanner"
+        lede="Select the permissions an app requests and see what they actually allow — in plain words, with the combinations that turn a utility app into a risk."
+      />
+
+      <div className="mt-6 max-w-3xl">
+        <Notice tone="warning" title="Demonstration analysis">
+          This build has no APK upload or package-lookup backend. The verdict below is computed from
+          the permissions you select, using the same risk design as the project — not from a real
+          app listing.
+        </Notice>
       </div>
 
       <div className="mt-8 flex flex-wrap items-end gap-4">
         <div className="min-w-[16rem] flex-1">
-          <label htmlFor="appname" className="block text-sm font-semibold">
+          <label htmlFor="appname" className="label">
             App name (optional)
           </label>
           <input
@@ -87,13 +99,13 @@ export default function AppScanner() {
             className="field mt-1.5"
           />
         </div>
-        <button type="button" onClick={loadSample} className="btn btn-outline">
+        <Button type="button" variant="outline" onClick={loadSample}>
           Try the Super Flashlight sample
-        </button>
+        </Button>
       </div>
 
-      <fieldset className="mt-7">
-        <legend className="font-display text-xl font-semibold">Permissions requested</legend>
+      <fieldset className="mt-8">
+        <legend className="h-sub text-ink">Permissions requested</legend>
         <div className="mt-3 flex flex-wrap gap-2.5">
           {PERMISSIONS.map((p) => {
             const on = picked.includes(p.id)
@@ -104,113 +116,110 @@ export default function AppScanner() {
                 onClick={() => toggle(p.id)}
                 aria-pressed={on}
                 title={p.note}
-                className={`rounded-full border px-4 py-2 font-mono text-[0.78rem] transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-mono text-[0.78rem] transition-colors ${
                   on
                     ? p.level === 'high'
-                      ? 'border-burgundy bg-burgundy text-cream'
-                      : 'border-amber bg-amber text-forest'
-                    : 'border-cream/35 text-cream/75 hover:border-cream'
+                      ? 'border-[var(--danger)] bg-[var(--danger)] text-[var(--danger-ink)]'
+                      : 'border-[var(--warn)] bg-[var(--warn)] text-[var(--warn-ink)]'
+                    : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'
                 }`}
               >
                 {p.id}
+                <span className={`text-[0.62rem] uppercase tracking-wider ${on ? 'opacity-85' : 'opacity-70'}`}>
+                  {p.level}
+                </span>
               </button>
             )
           })}
         </div>
-        <p className="meta mt-3">Burgundy = high severity · amber = medium · tap to toggle</p>
+        <p className="meta mt-3">High severity is marked in burgundy · medium in amber · tap to toggle</p>
       </fieldset>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button type="button" onClick={run} className="btn btn-solid">
+        <Button type="button" onClick={run}>
           Analyse permissions
-        </button>
-        {picked.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setPicked([])
-              setName('')
-              setResult(null)
-              setError('')
-            }}
-            className="text-sm text-cream/70 underline underline-offset-4 hover:text-cream"
-          >
+        </Button>
+        {picked.length > 0 ? (
+          <button type="button" onClick={clearAll} className="tlink text-sm">
             Clear all
           </button>
-        )}
+        ) : null}
       </div>
 
       <div aria-live="polite" className="mt-7">
-        {error && (
-          <p role="alert" className="max-w-xl rounded-xl border border-cream/25 bg-cream/8 p-4 text-cream">
+        {error ? (
+          <div
+            role="alert"
+            className="max-w-xl rounded-xl border p-4 text-ink"
+            style={{ borderColor: 'var(--danger)' }}
+          >
             {error}
-          </p>
-        )}
-
-        {!error && !result && (
-          <div className="max-w-2xl rounded-[20px] border border-dashed border-cream/30 p-6">
-            <p className="font-display text-xl font-semibold text-cream">No analysis yet</p>
-            <p className="mt-2 text-cream/70">
-              Toggle the permissions the app asked for — or load the sample — then analyse.
-            </p>
           </div>
-        )}
+        ) : null}
 
-        {result && (
-          <article className="card-light max-w-2xl p-7">
+        {!error && !result ? (
+          <div className="max-w-2xl">
+            <EmptyState icon="phone" title="No analysis yet">
+              Toggle the permissions the app asked for — or load the sample — then analyse.
+            </EmptyState>
+          </div>
+        ) : null}
+
+        {result ? (
+          <Spot className="card max-w-2xl p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <span
-                className={`rounded-full px-4 py-1 text-sm font-bold uppercase tracking-wide ${
-                  result.risk === 'High'
-                    ? 'bg-burgundy text-cream'
-                    : result.risk === 'Medium'
-                      ? 'bg-amber text-forest'
-                      : 'bg-forest text-cream'
-                }`}
-              >
-                {result.risk} risk
-              </span>
-              <span className="font-mono text-sm text-forest/70">Score {result.score}/100</span>
-              <span className="rounded-full border border-forest/40 px-3 py-1 font-mono text-[0.7rem] text-forest/70">
+              <StatusPill tone={RISK_TONE[result.risk]}>{result.risk} risk</StatusPill>
+              <span className="font-mono text-sm text-ink-soft">Score {result.score}/100</span>
+              <span className="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft">
                 demonstration
               </span>
             </div>
 
-            <h2 className="mt-4 font-display text-2xl font-semibold text-forest">
+            <h2 className="mt-4 font-display text-2xl font-semibold text-ink">
               {name.trim() ? name.trim() : 'Selected permissions'}
             </h2>
 
-            {result.combo && (
-              <p className="mt-3 rounded-xl border-l-4 border-l-burgundy border border-forest/15 bg-cream p-3 text-forest/85">
-                <strong>Combination rule:</strong> a simple utility asking for high-severity
-                access is a classic malicious-app pattern.
+            {result.combo ? (
+              <p
+                className="mt-3 rounded-xl border-l-4 p-3 text-ink-soft"
+                style={{
+                  borderColor: 'var(--danger)',
+                  background: 'color-mix(in srgb, var(--danger) 8%, transparent)',
+                }}
+              >
+                <strong className="text-ink">Combination rule:</strong> a simple utility asking
+                for high-severity access is a classic malicious-app pattern.
               </p>
-            )}
+            ) : null}
 
             <ul className="mt-4 space-y-3">
               {result.flagged.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-baseline gap-2">
                   <span
-                    className={`rounded px-2 py-0.5 font-mono text-[0.72rem] ${
-                      p.level === 'high' ? 'bg-burgundy text-cream' : 'bg-amber text-forest'
-                    }`}
+                    className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[0.72rem]"
+                    style={
+                      p.level === 'high'
+                        ? { background: 'var(--danger)', color: 'var(--danger-ink)' }
+                        : { background: 'var(--warn)', color: 'var(--warn-ink)' }
+                    }
                   >
+                    <Icon name="alert" size={11} strokeWidth={2.4} />
                     {p.id}
                   </span>
-                  <span className="text-forest/80">{p.note}</span>
+                  <span className="text-ink-soft">{p.note}</span>
                 </li>
               ))}
             </ul>
 
-            <p className="mt-5 border-t border-forest/15 pt-4 text-forest/75">
+            <p className="mt-5 border-t border-line pt-4 text-ink-soft">
               {result.risk === 'High'
                 ? 'Do not install, or remove it now. If you already did, check for unfamiliar accessibility or device-admin settings and change any OTP you may have exposed.'
                 : result.risk === 'Medium'
                   ? 'Ask whether each permission is needed for what the app claims to do. If the reason is vague, choose an alternative.'
                   : 'Nothing alarming in the selection — still install only from the official store and read reviews.'}
             </p>
-          </article>
-        )}
+          </Spot>
+        ) : null}
       </div>
     </main>
   )

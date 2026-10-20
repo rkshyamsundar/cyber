@@ -3,20 +3,10 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const KEY = 'cybersafe:simple-mode'
 const Ctx = createContext(null)
 
-function webglAvailable() {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'))
-  } catch {
-    return false
-  }
-}
-
 function initialSimpleMode() {
   const stored = sessionStorage.getItem(KEY)
   if (stored !== null) return stored === '1'
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true
-  return !webglAvailable()
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 export function SimpleModeProvider({ children }) {

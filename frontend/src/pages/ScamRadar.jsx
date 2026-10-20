@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, PageHeader, StatusPill, EmptyState } from '../components/ui/kit'
 
 const CATEGORIES = [
   { id: 'phishing', label: 'Phishing & fake links' },
@@ -63,7 +64,7 @@ function Skeleton() {
   return (
     <div className="space-y-4" aria-hidden="true">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="rounded-2xl border border-cream/12 p-6">
+        <div key={i} className="card p-6">
           <div className="skeleton h-5 w-1/3 rounded" />
           <div className="skeleton mt-3 h-4 w-11/12 rounded" />
           <div className="skeleton mt-2 h-4 w-2/3 rounded" />
@@ -85,40 +86,21 @@ export default function ScamRadar() {
   const shown = filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.cat === filter)
 
   return (
-    <main className="wrap section !py-14">
-      <p className="meta">Module 06 · Scam Radar</p>
-      <h1 className="h-section mt-3">Scam Radar</h1>
-      <p className="lede mt-4 text-cream/80">
-        A small, organized view of scam categories. Entries from official guidance are labelled
-        as such; everything else is clearly marked as demonstration material for this build.
-      </p>
+    <main className="wrap section">
+      <PageHeader
+        eyebrow="Module 06 · Scam Radar"
+        title="Scam Radar"
+        lede="A small, organized view of scam categories. Entries from official guidance are labelled as such; everything else is clearly marked as demonstration material for this build."
+      />
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-        <button
-          type="button"
-          onClick={() => setFilter('all')}
-          className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-            filter === 'all'
-              ? 'border-cream bg-cream text-forest'
-              : 'border-cream/35 text-cream/80 hover:border-cream'
-          }`}
-        >
+        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
           All
-        </button>
+        </FilterChip>
         {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setFilter(c.id)}
-            className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-              filter === c.id
-                ? 'border-cream bg-cream text-forest'
-                : 'border-cream/35 text-cream/80 hover:border-cream'
-            }`}
-            aria-pressed={filter === c.id}
-          >
+          <FilterChip key={c.id} active={filter === c.id} onClick={() => setFilter(c.id)}>
             {c.label}
-          </button>
+          </FilterChip>
         ))}
       </div>
 
@@ -126,54 +108,65 @@ export default function ScamRadar() {
         {status === 'loading' ? (
           <Skeleton />
         ) : shown.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-cream/30 p-8 text-center">
-            <p className="font-display text-xl font-semibold text-cream">No entries in this category</p>
-            <p className="mt-2 text-cream/70">The radar only carries what is labelled above — nothing is inferred.</p>
-            <button type="button" onClick={() => setFilter('all')} className="btn btn-outline mt-5">
-              Show all entries
-            </button>
-          </div>
+          <EmptyState icon="radar" title="No entries in this category">
+            The radar only carries what is labelled above — nothing is inferred.
+            <div className="mt-4">
+              <Button variant="outline" onClick={() => setFilter('all')}>
+                Show all entries
+              </Button>
+            </div>
+          </EmptyState>
         ) : (
           <ul className="space-y-4">
             {shown.map((e) => (
               <li
                 key={e.title}
-                className={`rounded-2xl border p-6 ${
+                className="card p-6"
+                style={
                   e.kind === 'guidance'
-                    ? 'border-cream/20 bg-cream/5'
-                    : 'border-amber/45 bg-amber/8'
-                }`}
+                    ? undefined
+                    : { borderColor: 'color-mix(in srgb, var(--warn) 45%, transparent)' }
+                }
               >
                 <div className="flex flex-wrap items-center gap-3">
-                  <span
-                    className={`rounded-full px-3 py-1 font-mono text-[0.7rem] ${
-                      e.kind === 'guidance'
-                        ? 'bg-forest text-cream'
-                        : 'bg-amber/25 text-amber'
-                    }`}
-                  >
-                    {e.kind === 'guidance' ? 'Official guidance' : 'Demonstration entry · unverified'}
-                  </span>
-                  <span className="text-sm text-cream/60">
-                    {CATEGORIES.find((c) => c.id === e.cat)?.label}
-                  </span>
+                  <StatusPill tone={e.kind === 'guidance' ? 'ok' : 'warn'}>
+                    {e.kind === 'guidance' ? 'Official guidance' : 'Demonstration · unverified'}
+                  </StatusPill>
+                  <span className="meta">{CATEGORIES.find((c) => c.id === e.cat)?.label}</span>
                 </div>
-                <h2 className="mt-3 font-display text-xl font-semibold text-cream">{e.title}</h2>
-                <p className="mt-1.5 text-cream/80">{e.text}</p>
+                <h2 className="mt-3 font-display text-xl font-semibold text-ink">{e.title}</h2>
+                <p className="mt-1.5 text-ink-soft">{e.text}</p>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <p className="mt-8 text-cream/70">
+      <p className="mt-8 text-ink-soft">
         This build has no live community reporting feed — entries are fixed content, not live
         threat intelligence. To check a specific message,{' '}
-        <Link to="/scam-checker" className="font-semibold underline underline-offset-4 hover:text-cream">
+        <Link to="/scam-checker" className="tlink font-semibold">
           open the Scam Checker
         </Link>
         .
       </p>
     </main>
+  )
+}
+
+function FilterChip({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
+        active
+          ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+          : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'
+      }`}
+    >
+      {children}
+    </button>
   )
 }

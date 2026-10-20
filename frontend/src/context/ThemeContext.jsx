@@ -3,6 +3,12 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const KEY = 'cybersafe:theme'
 const Ctx = createContext(null)
 
+function systemTheme() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark'
+}
+
 function getInitialTheme() {
   try {
     const stored = localStorage.getItem(KEY)
@@ -10,14 +16,13 @@ function getInitialTheme() {
   } catch {
     // ignore
   }
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    return 'light'
-  }
-  return 'dark'
+  return systemTheme()
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => (typeof window !== 'undefined' ? getInitialTheme() : 'dark'))
+  const [theme, setTheme] = useState(() =>
+    typeof window !== 'undefined' ? getInitialTheme() : 'dark',
+  )
 
   useEffect(() => {
     try {
@@ -25,9 +30,9 @@ export function ThemeProvider({ children }) {
     } catch {
       // ignore
     }
-    document.documentElement.setAttribute('data-theme', theme)
-    document.documentElement.classList.toggle('theme-light', theme === 'light')
-    document.documentElement.classList.toggle('theme-dark', theme === 'dark')
+    const root = document.documentElement
+    root.setAttribute('data-theme', theme)
+    root.style.colorScheme = theme
   }, [theme])
 
   const value = useMemo(

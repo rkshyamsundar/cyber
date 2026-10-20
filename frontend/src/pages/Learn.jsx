@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import Icon from '../components/ui/Icon'
+import { Button, PageHeader } from '../components/ui/kit'
 
 const ARTICLES = [
   {
@@ -102,6 +104,7 @@ export default function Learn() {
 
   const step = QUIZ[idx]
   const badge = badgeFor(score, QUIZ.length)
+  const pct = ((idx + (picked !== null ? 1 : 0)) / QUIZ.length) * 100
 
   function choose(i) {
     if (picked !== null) return
@@ -126,30 +129,26 @@ export default function Learn() {
   }
 
   return (
-    <main className="wrap section !py-14">
-      <p className="meta">Module 07 · Learn &amp; Practice</p>
-      <h1 className="h-section mt-3">Learn the script, then beat it</h1>
-      <p className="lede mt-4 text-cream/80">
-        Three short reads and one quiz. The questions come straight from the patterns the
-        Scam Checker looks for — so the lesson and the tool agree.
-      </p>
+    <main className="wrap section">
+      <PageHeader
+        eyebrow="Module 07 · Learn & Practice"
+        title="Learn the script, then beat it"
+        lede="Three short reads and one quiz. The questions come straight from the patterns the Scam Checker looks for — so the lesson and the tool agree."
+      />
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
+      <div className="mt-11 grid gap-10 lg:grid-cols-12">
         <nav aria-label="Articles" className="lg:col-span-3">
-          <ul className="space-y-2 border-l border-cream/20 pl-4 lg:sticky lg:top-24">
+          <ul className="space-y-2 border-l border-line pl-4 lg:sticky lg:top-24">
             {ARTICLES.map((a) => (
               <li key={a.id}>
-                <a
-                  href={`#${a.id}`}
-                  className="block py-1 text-cream/70 transition-colors hover:text-cream"
-                >
+                <a href={`#${a.id}`} className="block py-1 text-ink-soft transition-colors hover:text-ink">
                   <span className="meta block">{a.cat}</span>
                   <span className="text-sm font-semibold">{a.title}</span>
                 </a>
               </li>
             ))}
             <li>
-              <a href="#quiz" className="block py-1 text-amber transition-colors hover:text-cream">
+              <a href="#quiz" className="block py-1 text-emphasis transition-opacity hover:opacity-80">
                 <span className="meta block">Practice</span>
                 <span className="text-sm font-semibold">The 5-question quiz</span>
               </a>
@@ -159,10 +158,14 @@ export default function Learn() {
 
         <div className="lg:col-span-8 lg:col-start-5">
           {ARTICLES.map((a) => (
-            <article key={a.id} id={a.id} className="border-t border-cream/20 py-9 first:border-t-0 first:pt-0">
+            <article
+              key={a.id}
+              id={a.id}
+              className="scroll-mt-24 border-t border-line py-9 first:border-t-0 first:pt-0"
+            >
               <p className="meta">{a.cat}</p>
-              <h2 className="mt-2 font-display text-3xl font-medium">{a.title}</h2>
-              <div className="mt-4 space-y-4 text-cream/80" style={{ maxWidth: '62ch' }}>
+              <h2 className="mt-2 font-display text-3xl font-medium text-ink">{a.title}</h2>
+              <div className="mt-4 space-y-4 text-ink-soft" style={{ maxWidth: '62ch' }}>
                 {a.body.map((p) => (
                   <p key={p.slice(0, 24)}>{p}</p>
                 ))}
@@ -170,26 +173,33 @@ export default function Learn() {
             </article>
           ))}
 
-          <section id="quiz" className="mt-6 scroll-mt-24 border-t border-cream/20 pt-9">
+          <section id="quiz" className="mt-6 scroll-mt-24 border-t border-line pt-9">
             <p className="meta">Practice</p>
-            <h2 className="mt-2 font-display text-3xl font-medium">Quiz</h2>
+            <h2 className="mt-2 font-display text-3xl font-medium text-ink">Quiz</h2>
 
             {!done ? (
-              <div className="panel-dark mt-5 p-6 sm:p-8">
+              <div className="panel mt-5 p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-4">
                   <p className="meta">
                     Question {idx + 1} of {QUIZ.length}
                   </p>
-                  <p className="font-mono text-sm text-cream/70">Score {score}</p>
+                  <p className="font-mono text-sm text-ink-soft">Score {score}</p>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/15">
+                <div
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(pct)}
+                  aria-label="Quiz progress"
+                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]"
+                >
                   <div
-                    className="h-full rounded-full bg-amber transition-[width] duration-500"
-                    style={{ width: `${((idx + (picked !== null ? 1 : 0)) / QUIZ.length) * 100}%` }}
+                    className="h-full rounded-full bg-[var(--emphasis)] transition-[width] duration-500"
+                    style={{ width: `${pct}%` }}
                   />
                 </div>
 
-                <h3 className="mt-5 text-xl font-semibold text-cream">{step.q}</h3>
+                <h3 className="mt-5 text-xl font-semibold text-ink">{step.q}</h3>
                 <ul className="mt-4 space-y-3">
                   {step.options.map((o, i) => {
                     const state =
@@ -197,55 +207,63 @@ export default function Learn() {
                         ? ''
                         : i === picked
                           ? i === step.answer
-                            ? 'border-forest bg-forest/30'
-                            : 'border-burgundy bg-burgundy/25'
-                          : i === step.answer
-                            ? 'border-forest/70'
-                            : 'opacity-55'
+                            ? 'choice-correct'
+                            : 'choice-wrong'
+                          : 'choice-dim'
                     return (
                       <li key={o}>
                         <button
                           type="button"
                           disabled={picked !== null}
                           onClick={() => choose(i)}
-                          className={`w-full rounded-xl border-2 border-cream/25 bg-cream/5 p-3.5 text-left text-cream transition-colors hover:border-cream/60 disabled:hover:border-cream/25 ${state}`}
+                          className={`choice ${state}`}
                         >
-                          {o}
+                          <span className="flex items-start gap-2">
+                            {picked === i ? (
+                              <span aria-hidden="true" className="mt-1 shrink-0">
+                                <Icon
+                                  name={i === step.answer ? 'check' : 'close'}
+                                  size={15}
+                                  strokeWidth={2.6}
+                                />
+                              </span>
+                            ) : null}
+                            <span>{o}</span>
+                          </span>
                         </button>
                       </li>
                     )
                   })}
                 </ul>
 
-                {picked !== null && (
+                {picked !== null ? (
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                    <p className="max-w-xl text-cream/80">
-                      <strong className={picked === step.answer ? 'text-amber' : 'text-burgundy'}>
+                    <p className="max-w-xl text-ink-soft">
+                      <strong className={picked === step.answer ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>
                         {picked === step.answer ? 'Correct. ' : 'Not quite. '}
                       </strong>
                       {step.why}
                     </p>
-                    <button type="button" onClick={next} className="btn btn-solid">
+                    <Button onClick={next}>
                       {idx + 1 >= QUIZ.length ? 'See result' : 'Next question'}
-                    </button>
+                      <Icon name="arrowRight" size={16} />
+                    </Button>
                   </div>
-                )}
+                ) : null}
               </div>
             ) : (
-              <div className="panel-dark mt-5 p-8 text-center">
-                <p className="font-display text-6xl font-semibold text-cream">
+              <div className="panel mt-5 p-8 text-center">
+                <p className="font-display text-6xl font-semibold text-ink">
                   {score}
-                  <span className="text-cream/50">/{QUIZ.length}</span>
+                  <span className="text-ink-soft">/{QUIZ.length}</span>
                 </p>
-                <p className="mt-3 font-display text-2xl font-medium text-amber">{badge.title}</p>
-                <p className="mx-auto mt-2 max-w-md text-cream/75">{badge.note}</p>
+                <p className="mt-3 font-display text-2xl font-medium text-emphasis">{badge.title}</p>
+                <p className="mx-auto mt-2 max-w-md text-ink-soft">{badge.note}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <button type="button" onClick={restart} className="btn btn-solid">
-                    Retake the quiz
-                  </button>
-                  <a href="#urgency" className="btn btn-outline">
+                  <Button onClick={restart}>Retake the quiz</Button>
+                  <Button variant="outline" href="#urgency">
                     Back to the guides
-                  </a>
+                  </Button>
                 </div>
               </div>
             )}

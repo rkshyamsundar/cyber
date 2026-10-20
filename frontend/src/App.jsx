@@ -1,8 +1,14 @@
 import { useEffect } from 'react'
 import { Outlet, Routes, Route, Link, useLocation } from 'react-router-dom'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import EmergencyButton from './components/EmergencyButton'
+import Preloader from './components/Preloader'
+import Cursor from './components/Cursor'
+import ScrollProgress from './components/ScrollProgress'
+import { useSimpleMode } from './context/SimpleModeContext'
+import { initSmoothScroll, destroySmoothScroll, resetScroll, scrollToTarget } from './lib/scroll'
 import Home from './pages/Home'
 import ScamChecker from './pages/ScamChecker'
 import Trainer from './pages/Trainer'
@@ -15,22 +21,47 @@ import About from './pages/About'
 
 function Layout() {
   const location = useLocation()
+  const { simpleMode } = useSimpleMode()
+
+  // Smooth scroll (Lenis) — off in Simple Mode / reduced motion.
+  useEffect(() => {
+    if (simpleMode) {
+      destroySmoothScroll()
+      return undefined
+    }
+    initSmoothScroll()
+    const refresh = () => ScrollTrigger.refresh()
+    if (document.fonts?.ready) document.fonts.ready.then(refresh)
+    window.addEventListener('load', refresh)
+    return () => window.removeEventListener('load', refresh)
+  }, [simpleMode])
 
   useEffect(() => {
     if (location.hash) {
       const el = document.querySelector(location.hash)
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        scrollToTarget(el)
+        requestAnimationFrame(() => ScrollTrigger.refresh())
         return
       }
     }
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    resetScroll()
+    requestAnimationFrame(() => ScrollTrigger.refresh())
   }, [location.pathname, location.hash])
 
   return (
     <div className="flex min-h-screen flex-col">
+      <Preloader />
+      <Cursor />
+      <ScrollProgress />
+      <a
+        href="#main"
+        className="sr-only z-[70] rounded-lg bg-[var(--ink)] px-4 py-2 font-bold text-[var(--bg)] focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
       <Navbar />
-      <div className="flex-1">
+      <div id="main" className="flex-1">
         <Outlet />
       </div>
       <Footer />
@@ -43,13 +74,18 @@ function Layout() {
 function NotFound() {
   return (
     <main className="wrap section">
-      <h1 className="h-section">That page does not exist</h1>
-      <p className="lede mt-4 text-cream/75">
+      <p className="meta">404</p>
+      <h1 className="h-section mt-3">That page does not exist</h1>
+      <p className="lede mt-4">
         The link may be old. Head back to the homepage or open the Scam Checker.
       </p>
-      <div className="mt-6 flex gap-3">
-        <Link to="/" className="btn btn-solid">Go home</Link>
-        <Link to="/scam-checker" className="btn btn-outline">Open Scam Checker</Link>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/" className="btn btn-primary">
+          Go home
+        </Link>
+        <Link to="/scam-checker" className="btn btn-outline">
+          Open Scam Checker
+        </Link>
       </div>
     </main>
   )

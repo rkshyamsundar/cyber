@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Icon from '../components/ui/Icon'
+import { Button, PageHeader, StatusPill, Spot } from '../components/ui/kit'
 
 const SCENARIOS = [
   {
@@ -161,17 +163,36 @@ const SCENARIOS = [
   },
 ]
 
-function ScoreBadge({ score, total }) {
-  const pct = score / total
-  const label = pct === 1 ? 'Clean run' : pct >= 0.6 ? 'Solid spotting' : 'Worth another pass'
+function ChoiceButton({ choice, picked, index, onChoose }) {
+  const state =
+    picked === null
+      ? ''
+      : index === picked
+        ? choice.correct
+          ? 'choice-correct'
+          : 'choice-wrong'
+        : 'choice-dim'
   return (
-    <div className="rounded-2xl border border-cream/20 bg-cream/6 p-6 text-center">
-      <p className="font-mono text-sm text-cream/70">Your score</p>
-      <p className="font-display text-5xl font-semibold text-cream">
-        {score}/{total}
-      </p>
-      <p className="mt-1 font-semibold text-amber">{label}</p>
-    </div>
+    <li>
+      <button
+        type="button"
+        disabled={picked !== null}
+        onClick={() => onChoose(choice, index)}
+        className={`choice ${state}`}
+      >
+        <span>{choice.text}</span>
+        {picked === index ? (
+          <span className="mt-1.5 flex items-start gap-1.5 text-sm font-normal text-ink-soft">
+            <span aria-hidden="true" className="mt-0.5 shrink-0">
+              <Icon name={choice.correct ? 'check' : 'close'} size={15} strokeWidth={2.4} />
+            </span>
+            <span>
+              <strong className="text-ink">{choice.correct ? 'Correct' : 'Not quite'}</strong> — {choice.feedback}
+            </span>
+          </span>
+        ) : null}
+      </button>
+    </li>
   )
 }
 
@@ -196,7 +217,7 @@ export default function Trainer() {
 
   function next() {
     if (stepIdx + 1 >= scenario.steps.length) {
-      setStepIdx(-1) // done
+      setStepIdx(-1)
     } else {
       setStepIdx(stepIdx + 1)
       setPicked(null)
@@ -205,145 +226,165 @@ export default function Trainer() {
 
   const done = scenario && stepIdx === -1
   const step = scenario && !done ? scenario.steps[stepIdx] : null
+  const pct = scenario && !done ? ((stepIdx + (picked !== null ? 1 : 0)) / scenario.steps.length) * 100 : 0
 
   return (
-    <main className="wrap section !py-14">
-      <p className="meta">Module 02 · Digital Arrest Trainer</p>
-      <h1 className="h-section mt-3">Digital Arrest Trainer</h1>
-      <p className="lede mt-4 text-cream/80">
-        Practise the conversation in a safe sandbox. Pick the response a scammer least wants,
-        and see why each line is a red flag. Nothing here connects to a real operator.
-      </p>
+    <main className="wrap section">
+      <PageHeader
+        eyebrow="Module 02 · Digital Arrest Trainer"
+        title="Digital Arrest Trainer"
+        lede="Practise the conversation in a safe sandbox. Pick the response a scammer least wants, and see why each line is a red flag. Nothing here connects to a real operator."
+      />
 
-      {!scenario && (
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+      {!scenario ? (
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
           {SCENARIOS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => start(s)}
-              className="panel-dark p-7 text-left transition-[transform,border-color] duration-500 hover:-translate-y-1 hover:border-cream/40"
-            >
-              <span className="meta">Scenario</span>
-              <h2 className="mt-2 font-display text-2xl font-semibold text-cream">{s.title}</h2>
-              <p className="mt-2 text-cream/75">{s.blurb}</p>
-              <span className="mt-4 inline-block font-semibold text-amber">
-                {s.steps.length} steps · {s.title.includes('video') ? 'video-call script' : 'voice-call script'}
-              </span>
+            <button key={s.id} type="button" onClick={() => start(s)} className="text-left">
+              <Spot className="card h-full p-7 transition-[transform,border-color] duration-500 hover:-translate-y-1">
+                <span className="text-ink-soft">
+                  <Icon name="phone" size={26} />
+                </span>
+                <p className="meta mt-4">Scenario</p>
+                <h2 className="mt-2 font-display text-2xl font-semibold text-ink">{s.title}</h2>
+                <p className="mt-2 text-ink-soft">{s.blurb}</p>
+                <span className="tlink-accent mt-4 inline-flex items-center gap-1.5 text-sm">
+                  {s.steps.length} steps ·{' '}
+                  {s.title.includes('video') ? 'video-call script' : 'voice-call script'}
+                  <Icon name="arrowRight" size={15} />
+                </span>
+              </Spot>
             </button>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {scenario && !done && step && (
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      {scenario && !done && step ? (
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="meta">
                 {scenario.title} · step {stepIdx + 1} of {scenario.steps.length}
               </p>
-              <button
-                type="button"
-                onClick={() => setScenario(null)}
-                className="text-sm text-cream/70 underline underline-offset-4 hover:text-cream"
-              >
-                Back to scenarios
+              <button type="button" onClick={() => setScenario(null)} className="tlink text-sm">
+                End practice
               </button>
             </div>
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(pct)}
+              aria-label="Scenario progress"
+              className="mt-3 h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_12%,transparent)]"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--emphasis)] transition-[width] duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
 
-            <div className="mt-4 rounded-2xl border border-burgundy/70 bg-burgundy/15 p-6">
-              <p className="font-mono text-sm text-cream/75">{step.from}</p>
-              <p className="mt-2 font-display text-xl leading-snug text-cream italic">“{step.line}”</p>
+            <div
+              className="mt-4 rounded-2xl border p-6"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--danger) 60%, transparent)',
+                background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+              }}
+            >
+              <p className="meta flex items-center gap-2">
+                <Icon name="phone" size={14} />
+                Incoming · {step.from}
+              </p>
+              <p className="mt-2 font-display text-xl leading-snug text-ink italic">
+                “{step.line}”
+              </p>
             </div>
 
             <ul className="mt-5 space-y-3">
-              {step.choices.map((c, i) => {
-                const state =
-                  picked === null
-                    ? ''
-                    : i === picked
-                      ? c.correct
-                        ? 'border-forest bg-forest/25'
-                        : 'border-burgundy bg-burgundy/25'
-                      : 'opacity-55'
-                return (
-                  <li key={c.text}>
-                    <button
-                      type="button"
-                      disabled={picked !== null}
-                      onClick={() => choose(c, i)}
-                      className={`w-full rounded-xl border-2 border-cream/25 bg-cream/5 p-4 text-left font-medium text-cream transition-colors hover:border-cream/60 disabled:hover:border-cream/25 ${state}`}
-                    >
-                      {c.text}
-                      {picked === i && (
-                        <span className="mt-1 block text-sm font-normal text-cream/85">
-                          {c.correct ? '✓ Correct — ' : '✗ Not quite — '}
-                          {c.feedback}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                )
-              })}
+              {step.choices.map((c, i) => (
+                <ChoiceButton
+                  key={c.text}
+                  choice={c}
+                  index={i}
+                  picked={picked}
+                  onChoose={choose}
+                />
+              ))}
             </ul>
 
-            {picked !== null && (
-              <div className="mt-5 flex items-center justify-between gap-4">
-                <p className="rounded-full border border-amber/70 bg-amber/15 px-4 py-1.5 text-sm font-semibold text-amber">
-                  Red flag: {step.redFlag}
-                </p>
-                <button type="button" onClick={next} className="btn btn-solid">
+            {picked !== null ? (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                <StatusPill tone="danger">Red flag: {step.redFlag}</StatusPill>
+                <Button onClick={next}>
                   {stepIdx + 1 >= scenario.steps.length ? 'Finish' : 'Next step'}
-                </button>
+                  <Icon name="arrowRight" size={16} />
+                </Button>
               </div>
-            )}
+            ) : null}
           </div>
 
           <aside className="lg:col-span-4 lg:col-start-9">
-            <div className="panel-dark sticky top-24 p-6">
+            <div className="panel sticky top-24 p-6">
               <p className="meta">Score</p>
-              <p className="font-display text-4xl font-semibold text-cream">
+              <p className="font-display text-4xl font-semibold text-ink">
                 {score}
-                <span className="text-cream/50"> / {scenario.steps.length}</span>
+                <span className="text-ink-soft"> / {scenario.steps.length}</span>
               </p>
-              <p className="mt-3 text-sm text-cream/70">
+              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
                 Each step you survive is a script they use on real victims. Keep going.
               </p>
             </div>
           </aside>
         </div>
-      )}
+      ) : null}
 
-      {scenario && done && (
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      {scenario && done ? (
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="h-section">Scenario complete</h2>
-            <p className="lede mt-4 text-cream/80">{scenario.outro}</p>
-            <ul className="mt-6 space-y-2 text-cream/85">
+            <h2 className="h-section text-ink">Scenario complete</h2>
+            <p className="lede mt-4">{scenario.outro}</p>
+            <ul className="mt-6 space-y-2">
               {scenario.steps.map((s) => (
-                <li key={s.redFlag} className="flex gap-3">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" aria-hidden="true" />
+                <li key={s.redFlag} className="flex gap-3 text-ink-soft">
+                  <span
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ background: 'var(--emphasis)' }}
+                    aria-hidden="true"
+                  />
                   {s.redFlag}
                 </li>
               ))}
             </ul>
             <div className="mt-8 flex flex-wrap gap-4">
-              <button type="button" onClick={() => start(scenario)} className="btn btn-solid">
-                Try again
-              </button>
-              <button type="button" onClick={() => setScenario(null)} className="btn btn-outline">
+              <Button onClick={() => start(scenario)}>Try again</Button>
+              <Button variant="outline" onClick={() => setScenario(null)}>
                 Other scenarios
-              </button>
-              <Link to="/scam-checker" className="btn btn-outline">
+              </Button>
+              <Button to="/scam-checker" variant="outline">
                 Check a real message
-              </Link>
+              </Button>
             </div>
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
-            <ScoreBadge score={score} total={scenario.steps.length} />
+            <div className="panel p-6 text-center">
+              <p className="meta">Your score</p>
+              <p className="font-display text-5xl font-semibold text-ink">
+                {score}
+                <span className="text-ink-soft">/{scenario.steps.length}</span>
+              </p>
+              <p className="mt-1 font-semibold text-emphasis">
+                {score === scenario.steps.length
+                  ? 'Clean run'
+                  : score / scenario.steps.length >= 0.6
+                    ? 'Solid spotting'
+                    : 'Worth another pass'}
+              </p>
+              <Link to="/learn" className="tlink-accent mt-4 inline-block text-sm">
+                Read the guides
+              </Link>
+            </div>
           </div>
         </div>
-      )}
+      ) : null}
     </main>
   )
 }
