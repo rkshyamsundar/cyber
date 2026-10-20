@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "catalog": [
+    {
+      "id": "READ_SMS",
+      "label": { "en": "Read SMS", "hi": "एसएमएस पढ़ें" },
+      "level": "high",
+      "what": {
+        "en": "Can read incoming messages, including one-time codes.",
+        "hi": "आने वाले संदेश पढ़ सकता है, जिनमें एक-बार वाले ओटीपी कोड भी शामिल हैं।"
+      },
+      "why_scammers_want_it": {
+        "en": "One-time codes arrive by SMS; reading them lets a scammer take over accounts or approve payments.",
+        "hi": "ओटीपी अक्सर एसएमएस से आता है; उसे पढ़कर घोटालेबाज़ खाता या भुगतान नियंत्रित कर सकता है।"
+      }
+    },
+    {
+      "id": "RECEIVE_SMS",
+      "label": { "en": "Receive SMS", "hi": "एसएमएस प्राप्त करें" },
+      "level": "high",
+      "what": {
+        "en": "Intercepts messages before you see them.",
+        "hi": "संदेश आपके देखने से पहले रोक सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "A malicious app can hide bank alerts while it approves a transaction.",
+        "hi": "खतरनाक ऐप लेनदेन मंज़ूर करते समय बैंक के अलर्ट छिपा सकता है।"
+      }
+    },
+    {
+      "id": "BIND_ACCESSIBILITY_SERVICE",
+      "label": { "en": "Accessibility service", "hi": "एक्सेसिबिलिटी सेवा" },
+      "level": "high",
+      "what": {
+        "en": "Can read your screen and tap for you.",
+        "hi": "आपकी स्क्रीन पढ़ सकता है और आपकी ओर से टैप कर सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "The most abused permission: it can read banking screens, tap buttons and block warnings.",
+        "hi": "सबसे ज़्यादा दुरुपयोग होने वाली अनुमति: यह बैंकिंग स्क्रीन पढ़ सकती है, बटन दबा सकती है और चेतावनियाँ रोक सकती है।"
+      }
+    },
+    {
+      "id": "BIND_DEVICE_ADMIN",
+      "label": { "en": "Device admin", "hi": "डिवाइस एडमिन" },
+      "level": "high",
+      "what": {
+        "en": "Device-owner level control — rarely justified.",
+        "hi": "डिवाइस-मालिक स्तर का नियंत्रण — शायद ही कभी ज़रूरी होता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can lock the phone, wipe data or make the app hard to uninstall.",
+        "hi": "यह फ़ोन लॉक कर सकता है, डेटा मिटा सकता है या ऐप को अनइंस्टॉल करना मुश्किल बना सकता है।"
+      }
+    },
+    {
+      "id": "SYSTEM_ALERT_WINDOW",
+      "label": { "en": "Display over other apps", "hi": "दूसरे ऐप के ऊपर दिखाएँ" },
+      "level": "high",
+      "what": {
+        "en": "Can draw fake login screens over real apps.",
+        "hi": "असली ऐप के ऊपर नकली लॉगिन स्क्रीन बना सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "Fake login or payment screens can steal passwords and codes without you leaving the real app.",
+        "hi": "नकली लॉगिन या भुगतान स्क्रीन असली ऐप छोड़े बिना पासवर्ड और कोड चुरा सकती है।"
+      }
+    },
+    {
+      "id": "REQUEST_INSTALL_PACKAGES",
+      "label": { "en": "Install unknown apps", "hi": "अज्ञात ऐप इंस्टॉल करें" },
+      "level": "high",
+      "what": {
+        "en": "Can install other apps without asking again.",
+        "hi": "बिना दोबारा पूछे दूसरे ऐप इंस्टॉल कर सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can silently add more malicious apps after the first install.",
+        "hi": "पहली बार इंस्टॉल होने के बाद यह चुपचाप और खतरनाक ऐप जोड़ सकता है।"
+      }
+    },
+    {
+      "id": "READ_CONTACTS",
+      "label": { "en": "Read contacts", "hi": "संपर्क पढ़ें" },
+      "level": "medium",
+      "what": {
+        "en": "Harvests your contact list for later targeting.",
+        "hi": "आपकी संपर्क सूची इकट्ठा करता है ताकि बाद में निशाना बनाया जा सके।"
+      },
+      "why_scammers_want_it": {
+        "en": "Scammers can message your contacts or pose as someone you know.",
+        "hi": "घोटालेबाज़ आपके संपर्कों को संदेश भेज सकते हैं या जान-पहचान वाले का रूप धर सकते हैं।"
+      }
+    },
+    {
+      "id": "READ_CALL_LOG",
+      "label": { "en": "Read call log", "hi": "कॉल लॉग पढ़ें" },
+      "level": "medium",
+      "what": {
+        "en": "Sees who you call and when.",
+        "hi": "देख सकता है कि आप किसे और कब कॉल करते हैं।"
+      },
+      "why_scammers_want_it": {
+        "en": "Call history reveals your bank, family and routine, which helps targeted scams.",
+        "hi": "कॉल इतिहास से आपका बैंक, परिवार और दिनचर्या पता चलती है, जिससे निशाना बनाना आसान होता है।"
+      }
+    },
+    {
+      "id": "RECORD_AUDIO",
+      "label": { "en": "Record audio", "hi": "ऑडियो रिकॉर्ड करें" },
+      "level": "medium",
+      "what": {
+        "en": "Microphone access with no clear need for a utility app.",
+        "hi": "माइक्रोफ़ोन की पहुँच — किसी साधारण ऐप को इसकी ज़रूरत नहीं होनी चाहिए।"
+      },
+      "why_scammers_want_it": {
+        "en": "Recorded conversations can expose codes, card details and personal information.",
+        "hi": "रिकॉर्ड की गई बातचीत से कोड, कार्ड की जानकारी और निजी जानकारी उजागर हो सकती है।"
+      }
+    },
+    {
+      "id": "CAMERA",
+      "label": { "en": "Camera", "hi": "कैमरा" },
+      "level": "medium",
+      "what": {
+        "en": "Camera access — check whether the feature needs it.",
+        "hi": "कैमरा की पहुँच — जाँचें कि क्या फ़ीचर के लिए सच में ज़रूरी है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can capture documents, faces or your screen without a clear reason.",
+        "hi": "यह बिना स्पष्ट कारण के दस्तावेज़, चेहरे या आपकी स्क्रीन कैप्चर कर सकता है।"
+      }
+    },
+    {
+      "id": "ACCESS_FINE_LOCATION",
+      "label": { "en": "Precise location", "hi": "सटीक स्थान" },
+      "level": "medium",
+      "what": {
+        "en": "Precise location tracking.",
+        "hi": "सटीक स्थान की ट्रैकिंग।"
+      },
+      "why_scammers_want_it": {
+        "en": "Location history helps scammers choose believable local tricks or plan a visit.",
+        "hi": "स्थान का इतिहास घोटालेबाज़ों को विश्वसनीय स्थानीय चाल चुनने या आपके पास आने की योजना बनाने में मदद करता है।"
+      }
+    },
+    {
+      "id": "SEND_SMS",
+      "label": { "en": "Send SMS", "hi": "एसएमएस भेजें" },
+      "level": "high",
+      "what": {
+        "en": "Can send text messages from your phone, including premium or shortcode numbers.",
+        "hi": "आपके फ़ोन से संदेश भेज सकता है, जिनमें प्रीमियम या शॉर्टकोड नंबर भी शामिल हो सकते हैं।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can subscribe you to paid services or send scam texts to your contacts.",
+        "hi": "यह आपको भुगतान वाली सेवाओं में जोड़ सकता है या आपके संपर्कों को धोखाधड़ी वाले संदेश भेज सकता है।"
+      }
+    },
+    {
+      "id": "BIND_NOTIFICATION_LISTENER_SERVICE",
+      "label": { "en": "Read notifications", "hi": "सूचनाएँ पढ़ें" },
+      "level": "high",
+      "what": {
+        "en": "Can read every notification, including bank and messaging alerts.",
+        "hi": "हर सूचना पढ़ सकता है, जिनमें बैंक और संदेश ऐप के अलर्ट भी शामिल हैं।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can capture one-time codes and bank alerts without opening the SMS inbox.",
+        "hi": "यह एसएमएस इनबॉक्स खोले बिना ओटीपी और बैंक अलर्ट पकड़ सकता है।"
+      }
+    },
+    {
+      "id": "READ_PHONE_STATE",
+      "label": { "en": "Phone state", "hi": "फ़ोन की स्थिति" },
+      "level": "medium",
+      "what": {
+        "en": "Can see your phone number, carrier, network state and whether a call is active.",
+        "hi": "आपका फ़ोन नंबर, नेटवर्क, कनेक्शन की स्थिति और चालू कॉल देख सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It helps an app time fake screens or detect when a bank call is happening.",
+        "hi": "यह ऐप को नकली स्क्रीन का सही समय चुनने या बैंक कॉल का पता लगाने में मदद करता है।"
+      }
+    },
+    {
+      "id": "CALL_PHONE",
+      "label": { "en": "Make calls", "hi": "कॉल करें" },
+      "level": "medium",
+      "what": {
+        "en": "Can start phone calls without asking you to press the call button.",
+        "hi": "आपको कॉल बटन दबाए बिना फ़ोन कॉल शुरू कर सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can dial premium numbers or hide a scam call behind a familiar app action.",
+        "hi": "यह प्रीमियम नंबर मिला सकता है या परिचित ऐप क्रिया के पीछे धोखाधड़ी वाली कॉल छिपा सकता है।"
+      }
+    },
+    {
+      "id": "MANAGE_EXTERNAL_STORAGE",
+      "label": { "en": "Manage all files", "hi": "सभी फ़ाइलें प्रबंधित करें" },
+      "level": "high",
+      "what": {
+        "en": "Can read, change or delete almost every file on your phone.",
+        "hi": "आपके फ़ोन की लगभग हर फ़ाइल पढ़, बदल या मिटा सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "It can steal documents, screenshots and photos, or plant fake files.",
+        "hi": "यह दस्तावेज़, स्क्रीनशॉट और फ़ोटो चुरा सकता है या नकली फ़ाइलें डाल सकता है।"
+      }
+    },
+    {
+      "id": "QUERY_ALL_PACKAGES",
+      "label": { "en": "See installed apps", "hi": "इंस्टॉल किए गए ऐप देखें" },
+      "level": "medium",
+      "what": {
+        "en": "Can see every app installed on your phone.",
+        "hi": "आपके फ़ोन पर इंस्टॉल हर ऐप देख सकता है।"
+      },
+      "why_scammers_want_it": {
+        "en": "The list reveals which bank, payment and security apps you use.",
+        "hi": "यह सूची बताती है कि आप कौन-से बैंक, भुगतान और सुरक्षा ऐप इस्तेमाल करते हैं।"
+      }
+    },
+    {
+      "id": "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+      "label": { "en": "Ignore battery limits", "hi": "बैटरी सीमाएँ अनदेखा करें" },
+      "level": "medium",
+      "what": {
+        "en": "Asks Android to keep the app running in the background without battery limits.",
+        "hi": "Android से कहता है कि ऐप को बिना बैटरी सीमा के बैकग्राउंड में चलने दिया जाए।"
+      },
+      "why_scammers_want_it": {
+        "en": "It lets a malicious app stay active, watch notifications and restart after you close it.",
+        "hi": "यह खतरनाक ऐप को सक्रिय रहने, सूचनाएँ देखने और बंद करने के बाद फिर शुरू होने देता है।"
+      }
+    }
+  ]
+}

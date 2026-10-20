@@ -1,0 +1,203 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`App Scanner baseline > keeps the Super Flashlight result unchanged > Super Flashlight result 1`] = `
+<div
+  class="spot card max-w-2xl p-7"
+>
+  <div
+    class="flex flex-wrap items-center gap-3"
+  >
+    <span
+      class="status status-danger "
+    >
+      <svg
+        aria-hidden="true"
+        class=""
+        fill="none"
+        focusable="false"
+        height="14"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="14"
+      >
+        <path
+          d="M12 3L1.8 20.5h20.4L12 3z"
+        />
+        <path
+          d="M12 9v5"
+        />
+        <path
+          d="M12 17.4v.1"
+        />
+      </svg>
+      High
+       risk
+    </span>
+    <span
+      class="font-mono text-sm text-ink-soft"
+    >
+      Score 
+      70
+      /100
+    </span>
+    <span
+      class="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft"
+    >
+      demonstration
+    </span>
+  </div>
+  <h2
+    class="mt-4 font-display text-2xl font-semibold text-ink"
+  >
+    Super Flashlight
+  </h2>
+  <p
+    class="mt-3 rounded-xl border-l-4 p-3 text-ink-soft"
+    style="border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent);"
+  >
+    <strong
+      class="text-ink"
+    >
+      Combination rule:
+    </strong>
+     a simple utility asking for high-severity access is a classic malicious-app pattern.
+  </p>
+  <ul
+    class="mt-4 space-y-3"
+  >
+    <li
+      class="flex flex-wrap items-baseline gap-2"
+    >
+      <span
+        class="inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[0.72rem]"
+        style="background: var(--danger); color: var(--danger-ink);"
+      >
+        <svg
+          aria-hidden="true"
+          class=""
+          fill="none"
+          focusable="false"
+          height="11"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.4"
+          viewBox="0 0 24 24"
+          width="11"
+        >
+          <path
+            d="M12 3L1.8 20.5h20.4L12 3z"
+          />
+          <path
+            d="M12 9v5"
+          />
+          <path
+            d="M12 17.4v.1"
+          />
+        </svg>
+        READ_SMS
+      </span>
+      <span
+        class="text-ink-soft"
+      >
+        Can read incoming messages, including one-time codes.
+      </span>
+    </li>
+    <li
+      class="flex flex-wrap items-baseline gap-2"
+    >
+      <span
+        class="inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[0.72rem]"
+        style="background: var(--danger); color: var(--danger-ink);"
+      >
+        <svg
+          aria-hidden="true"
+          class=""
+          fill="none"
+          focusable="false"
+          height="11"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2.4"
+          viewBox="0 0 24 24"
+          width="11"
+        >
+          <path
+            d="M12 3L1.8 20.5h20.4L12 3z"
+          />
+          <path
+            d="M12 9v5"
+          />
+          <path
+            d="M12 17.4v.1"
+          />
+        </svg>
+        BIND_ACCESSIBILITY_SERVICE
+      </span>
+      <span
+        class="text-ink-soft"
+      >
+        Can read your screen and tap for you.
+      </span>
+    </li>
+  </ul>
+  <p
+    class="mt-5 border-t border-line pt-4 text-ink-soft"
+  >
+    Do not install, or remove it now. If you already did, check for unfamiliar accessibility or device-admin settings and change any OTP you may have exposed.
+  </p>
+</div>
+`;
+
+exports[`App Scanner baseline > keeps the empty state unchanged > empty state 1`] = `
+<div
+  class="flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong px-6 py-10 text-center"
+>
+  <span
+    aria-hidden="true"
+    class="text-ink-soft"
+  >
+    <svg
+      aria-hidden="true"
+      class=""
+      fill="none"
+      focusable="false"
+      height="28"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.6"
+      viewBox="0 0 24 24"
+      width="28"
+    >
+      <rect
+        height="19"
+        rx="2.5"
+        width="10"
+        x="7"
+        y="2.5"
+      />
+      <path
+        d="M10 6.5h4"
+      />
+      <path
+        d="M9.5 13.5l1.8 1.8 3.4-3.6"
+      />
+    </svg>
+  </span>
+  <p
+    class="mt-3 h-sub text-ink"
+  >
+    No analysis yet
+  </p>
+  <p
+    class="mt-2 max-w-sm text-sm text-ink-soft"
+  >
+    Toggle the permissions the app asked for — or load the sample — then analyse.
+  </p>
+</div>
+`;
