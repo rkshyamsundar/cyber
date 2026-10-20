@@ -97,11 +97,14 @@ export default function LookupPanel() {
               type="text"
               value={query}
               maxLength={200}
+              aria-describedby="lookup-query-hint"
               onChange={(event) => updateQuery(event.target.value)}
               placeholder="e.g. Super Flashlight or com.example.flashlight"
               className="field mt-1.5"
             />
-            <p className="meta mt-1.5">1–200 characters · package names start with com.</p>
+            <p id="lookup-query-hint" className="meta mt-1.5">
+              1–200 characters · package names start with com.
+            </p>
           </div>
           <Button type="submit" disabled={loading}>
             {loading ? 'Checking…' : error && query.trim() ? 'Try again' : 'Check app'}
@@ -122,7 +125,7 @@ export default function LookupPanel() {
 
       {error ? <ErrorNote title="We could not check that app">{error}</ErrorNote> : null}
 
-      <div aria-live="polite" aria-busy={loading}>
+      <div aria-busy={loading}>
         {loading ? (
           <div className="space-y-3">
             <p role="status" className="text-sm text-ink-soft">

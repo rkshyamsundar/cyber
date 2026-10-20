@@ -167,7 +167,7 @@ export default function UploadPanel() {
         ) : null}
       </div>
 
-      <div aria-live="polite" aria-busy={loading}>
+      <div aria-busy={loading}>
         {loading ? (
           <div className="space-y-3">
             <p role="status" className="text-sm text-ink-soft">
