@@ -1,5 +1,6 @@
 const BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/+$/, '')
 const TIMEOUT_MS = 10000
+const APK_TIMEOUT_MS = 12000
 const MOCK_DELAY = import.meta.env.MODE === 'test' ? 0 : 280
 
 export class CheckError extends Error {
@@ -15,13 +16,13 @@ export function isMockMode() {
   return import.meta.env.VITE_USE_MOCK !== 'false'
 }
 
-function timeoutSignal(external) {
+function timeoutSignal(external, timeoutMs = TIMEOUT_MS) {
   const controller = new AbortController()
   let timedOut = false
   const timer = setTimeout(() => {
     timedOut = true
     controller.abort()
-  }, TIMEOUT_MS)
+  }, timeoutMs)
   const onAbort = () => controller.abort()
   if (external) {
     if (external.aborted) controller.abort()
@@ -37,7 +38,7 @@ function timeoutSignal(external) {
   }
 }
 
-function errorFromResponse(status, body) {
+function errorFromResponse(status, body, { tooLargeMessage } = {}) {
   const code = body?.code || body?.error || `HTTP_${status}`
   if (status >= 500) {
     return new CheckError(
@@ -49,7 +50,7 @@ function errorFromResponse(status, body) {
   if (status === 413) {
     return new CheckError(
       code,
-      'That image is too large. Please use a file under 5 MB.',
+      tooLargeMessage || 'That file is too large. Please choose a smaller file.',
       status,
     )
   }
@@ -71,8 +72,11 @@ function errorFromResponse(status, body) {
   )
 }
 
-async function request(path, { method = 'POST', body, signal, headers } = {}) {
-  const timer = timeoutSignal(signal)
+async function request(
+  path,
+  { method = 'POST', body, signal, headers, timeoutMs = TIMEOUT_MS, tooLargeMessage } = {},
+) {
+  const timer = timeoutSignal(signal, timeoutMs)
   try {
     let res
     try {
@@ -96,7 +100,7 @@ async function request(path, { method = 'POST', body, signal, headers } = {}) {
     }
 
     const data = await res.json().catch(() => null)
-    if (!res.ok) throw errorFromResponse(res.status, data)
+    if (!res.ok) throw errorFromResponse(res.status, data, { tooLargeMessage })
     return data
   } finally {
     timer.cleanup()
@@ -178,7 +182,11 @@ export async function extractScreenshot(file, { signal } = {}) {
 
   const form = new FormData()
   form.append('file', file)
-  const data = await request('/api/check/screenshot', { body: form, signal })
+  const data = await request('/api/check/screenshot', {
+    body: form,
+    signal,
+    tooLargeMessage: 'That image is too large. Please use a file under 5 MB.',
+  })
   const text = typeof data?.text === 'string' ? data.text.slice(0, 5000) : ''
   if (!text.trim()) {
     throw new CheckError(
@@ -192,6 +200,168 @@ export async function extractScreenshot(file, { signal } = {}) {
     degraded: Boolean(data?.degraded),
     engine: data?.engine || 'ocr',
   }
+}
+
+const APP_MODES = new Set(['permissions', 'apk', 'lookup'])
+const APP_VERDICTS = new Set(['safe', 'suspicious', 'dangerous'])
+const APP_SOURCES = new Set(['manual', 'upload', 'catalog'])
+const CHECK_STATUSES = new Set(['pass', 'warn', 'fail', 'unknown'])
+const FAKE_APP_STATUSES = new Set(['match', 'mismatch', 'unverified'])
+const HASH_STATUSES = new Set(['known_clean', 'known_malware', 'unknown'])
+
+function badAppResponse() {
+  return new CheckError(
+    'bad_response',
+    'The app scanner sent an unreadable result. Please try again.',
+  )
+}
+
+function textOr(value, fallback = '') {
+  return typeof value === 'string' ? value : fallback
+}
+
+function nullableText(value) {
+  return typeof value === 'string' && value ? value : null
+}
+
+function normalizeFakeApp(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    status: FAKE_APP_STATUSES.has(raw.status) ? raw.status : 'unverified',
+    expected_package: nullableText(raw.expected_package),
+    detected_package: nullableText(raw.detected_package),
+    expected_signer_sha256: nullableText(raw.expected_signer_sha256),
+    detected_signer_sha256: nullableText(raw.detected_signer_sha256),
+    reason: textOr(raw.reason),
+  }
+}
+
+function normalizeHashes(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    sha256: nullableText(raw.sha256),
+    known_malware: typeof raw.known_malware === 'boolean' ? raw.known_malware : null,
+    status: HASH_STATUSES.has(raw.status) ? raw.status : 'unknown',
+    source: textOr(raw.source, 'unknown'),
+  }
+}
+
+function normalizeAppScan(data) {
+  if (!data || typeof data !== 'object') throw badAppResponse()
+  if (!APP_MODES.has(data.mode) || !APP_VERDICTS.has(data.verdict)) throw badAppResponse()
+
+  const rawApp = data.app && typeof data.app === 'object' ? data.app : {}
+  const reasons = Array.isArray(data.reasons)
+    ? data.reasons
+        .filter((reason) => reason && typeof reason.label === 'string')
+        .map((reason) => ({
+          code: textOr(reason.code),
+          label: reason.label,
+          detail: textOr(reason.detail),
+        }))
+    : []
+  const permissions = Array.isArray(data.permissions)
+    ? data.permissions
+        .filter(
+          (permission) =>
+            permission &&
+            typeof permission.id === 'string' &&
+            (permission.level === 'high' || permission.level === 'medium'),
+        )
+        .map((permission) => ({ id: permission.id, level: permission.level }))
+    : []
+  const checks = Array.isArray(data.checks)
+    ? data.checks
+        .filter(
+          (check) =>
+            check &&
+            typeof check.id === 'string' &&
+            typeof check.label === 'string' &&
+            CHECK_STATUSES.has(check.status),
+        )
+        .map((check) => ({
+          id: check.id,
+          label: check.label,
+          status: check.status,
+          detail: textOr(check.detail),
+        }))
+    : []
+
+  return {
+    mode: data.mode,
+    app: {
+      name: textOr(rawApp.name),
+      package_name: nullableText(rawApp.package_name),
+      developer: nullableText(rawApp.developer),
+      source: APP_SOURCES.has(rawApp.source) ? rawApp.source : 'catalog',
+    },
+    verdict: data.verdict,
+    score: Math.max(0, Math.min(100, Number(data.score) || 0)),
+    summary: textOr(data.summary),
+    reasons,
+    permissions,
+    checks,
+    fake_app: normalizeFakeApp(data.fake_app),
+    hashes: normalizeHashes(data.hashes),
+    degraded: Boolean(data.degraded),
+    needs_verification: data.needs_verification !== false,
+    sample_data: Boolean(data.sample_data),
+  }
+}
+
+export async function scanApk(file, { signal } = {}) {
+  if (!file) {
+    throw new CheckError('no_file', 'Choose an APK file first.', 400)
+  }
+
+  if (isMockMode()) {
+    const { mockScanApk } = await import('./lib/appMock')
+    const { mockWait } = await import('./lib/mock')
+    await mockWait(MOCK_DELAY, signal)
+    return normalizeAppScan(mockScanApk(file))
+  }
+
+  const form = new FormData()
+  form.append('file', file)
+  const data = await request('/api/scan-app/apk', {
+    body: form,
+    signal,
+    timeoutMs: APK_TIMEOUT_MS,
+    tooLargeMessage: 'That APK is too large. Please choose a file under 50 MB.',
+  })
+  return normalizeAppScan(data)
+}
+
+export async function lookupApp(query, { signal } = {}) {
+  const clean = typeof query === 'string' ? query.trim() : ''
+  if (!clean) {
+    throw new CheckError('empty_query', 'Enter an app name or package name.', 400)
+  }
+  if (clean.length > 200) {
+    throw new CheckError('query_too_long', 'That name is too long. Use 200 characters or fewer.', 400)
+  }
+
+  if (isMockMode()) {
+    const { mockLookupApp } = await import('./lib/appMock')
+    const { mockWait } = await import('./lib/mock')
+    await mockWait(MOCK_DELAY, signal)
+    const data = mockLookupApp(clean)
+    if (!data) {
+      throw new CheckError(
+        'not_found',
+        'We could not find that app in the sample catalogue. Try “Super Flashlight”.',
+        404,
+      )
+    }
+    return normalizeAppScan(data)
+  }
+
+  const data = await request('/api/scan-app/lookup', {
+    body: JSON.stringify({ query: clean }),
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+  })
+  return normalizeAppScan(data)
 }
 
 export async function getStats() {

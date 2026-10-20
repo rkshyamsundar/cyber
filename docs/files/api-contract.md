@@ -86,6 +86,77 @@ Response `200`:
 }
 ```
 
+## POST /api/scan-app/apk
+`multipart/form-data` with one file field named `file`.
+
+Allowed: `.apk` files, max 50 MB. Reject `.xapk` and split APKs with `400` and code `SPLIT_APK_UNSUPPORTED` ("Only single APKs are supported. XAPK and split APKs must be installed on the phone first."). Do not store or log the file. The frontend aborts the request after 12 seconds and validates the file before sending it.
+
+Response `200`: **AppScanResult** with `mode: "apk"`.
+
+## POST /api/scan-app/lookup
+Request:
+```json
+{ "query": "Super Flashlight or com.example.flashlight" }
+```
+`query` is 1-200 characters; it may be an app name or a package name.
+
+Response `200`: **AppScanResult** with `mode: "lookup"`. Return `404` with code `APP_NOT_FOUND` when the sample catalogue has no match.
+
+A lookup cannot inspect the copy installed on the phone. Use `fake_app.status: "unverified"` unless the query itself is a known lookalike package/name; never claim a signature match without reading the installed file.
+
+## AppScanResult
+```json
+{
+  "mode": "apk | lookup",
+  "app": {
+    "name": "Super Flashlight (sample)",
+    "package_name": "com.example.superflashlight",
+    "developer": "Unknown sample publisher",
+    "source": "upload | catalog | manual"
+  },
+  "verdict": "safe | suspicious | dangerous",
+  "score": 0,
+  "summary": "Plain-language verdict",
+  "reasons": [
+    { "code": "PACKAGE_MISMATCH", "label": "Package name does not match", "detail": "Evidence in plain words" }
+  ],
+  "permissions": [
+    { "id": "READ_SMS", "level": "high" }
+  ],
+  "checks": [
+    { "id": "signer_match", "label": "Signer certificate", "status": "fail", "detail": "Evidence in plain words" }
+  ],
+  "fake_app": {
+    "status": "mismatch",
+    "expected_package": "com.example.flashlight",
+    "detected_package": "com.example.superflashlight",
+    "expected_signer_sha256": "demo-official-signer",
+    "detected_signer_sha256": "demo-unrecognised-signer",
+    "reason": "Why the app looks different"
+  },
+  "hashes": {
+    "sha256": "demo-apk-sha256",
+    "known_malware": null,
+    "status": "unknown | known_clean | known_malware",
+    "source": "sample-db"
+  },
+  "degraded": false,
+  "needs_verification": true,
+  "sample_data": true
+}
+```
+
+Field notes:
+- Scores **0-29 = safe**, **30-64 = suspicious**, **65-100 = dangerous**. This is a rule-based risk indicator, not proof of safety.
+- `checks[].status` is `pass | warn | fail | unknown`. Keep every check honest; use `unknown` when evidence is unavailable.
+- `fake_app` is `null` when not applicable. `status` is `match | mismatch | unverified`. `expected_signer_sha256` / `detected_signer_sha256` are lowercase SHA-256 fingerprints when real, otherwise `null`. **Never invent a real fingerprint.**
+- `hashes` is `null` for name/package lookup. `known_malware` is `true | false | null`; use `null` with `status: "unknown"` when lookup is unavailable. `known_clean` requires an authoritative clean result.
+- `permissions` contains Android permission IDs and severity only. The frontend supplies bilingual labels and explanations from its local knowledge file.
+- `sample_data: true` means mock/demo data. `needs_verification: true` means the result is not from a live authoritative source.
+- Demo fixtures may use `demo-...` signer/hash placeholders only when `sample_data: true`; they must never be presented as real certificates or hashes.
+
+Mock fixtures (`VITE_USE_MOCK=true`): any `.apk` returns a labelled sample; filenames containing `clean`/`official` return a safe sample, `unknown`/`suspect` return a suspicious sample, otherwise a dangerous fake-app sample. Lookup of `Super Flashlight` returns the official sample; `com.example.superflashlight`, `fake`, or `lookalike` returns a mismatch sample.
+
 ## Errors (all endpoints)
 Status `400`, `413`, `422` or `5xx`:
 ```json
