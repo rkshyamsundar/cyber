@@ -17,11 +17,23 @@ export function initSmoothScroll({ enabled = true } = {}) {
   if (lenis) return lenis
 
   lenis = new Lenis({
-    duration: 1.1,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    // lerp (not duration+easing): continuous, frame-rate-independent smoothing
+    // that tracks the input device instead of gliding for a fixed tail.
+    lerp: 0.1,
     smoothWheel: true,
     wheelMultiplier: 1,
+    // Smooth scrolling on touch too, so phones/tablets feel the same as desktop.
+    syncTouch: true,
+    syncTouchLerp: 0.09,
     touchMultiplier: 1.4,
+    // Inertia follows native momentum on trackpads rather than a fixed duration.
+    overscroll: true,
+    // In-page anchors (#tools, #emergency) glide through Lenis, not native jump.
+    anchors: { offset: -8 },
+    // A click on an internal link should not keep drifting afterwards.
+    stopInertiaOnNavigate: true,
+    // We drive rAF ourselves through GSAP's ticker — no second loop.
+    autoRaf: false,
   })
 
   lenis.on('scroll', ScrollTrigger.update)
@@ -61,7 +73,7 @@ export function startScroll() {
 
 export function scrollToTarget(target, options = {}) {
   if (lenis) {
-    lenis.scrollTo(target, { offset: -8, duration: 1.1, ...options })
+    lenis.scrollTo(target, { offset: -8, duration: 0.9, ...options })
     return
   }
   const el = typeof target === 'string' ? document.querySelector(target) : target

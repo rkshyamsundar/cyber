@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
+import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import SimpleModeToggle from './SimpleModeToggle'
 import ThemeToggle from './ThemeToggle'
 import Wordmark from './Wordmark'
 import Icon from './ui/Icon'
 import { Button } from './ui/kit'
+import { useSimpleMode } from '../context/SimpleModeContext'
 
 const GROUPS = [
   {
@@ -33,11 +35,161 @@ const GROUPS = [
   },
 ]
 
+/* ---------- notch wings ----------
+   Inverted-radius corners that "notch" the nav island into its bar.
+   Filled with the island's own surface colour via currentColor, so they
+   follow light/dark themes with no extra tokens. */
+
+function NotchLeftWing({ className = '' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      shapeRendering="geometricPrecision"
+      className={`notch-wing notch-wing--left ${className}`}
+    >
+      <path d="M 0 0 C 11.046 0 20 8.954 20 20 H 21 V -1 H 0 Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+function NotchRightWing({ className = '' }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      shapeRendering="geometricPrecision"
+      className={`notch-wing notch-wing--right ${className}`}
+    >
+      <path d="M 20 0 C 8.954 0 0 8.954 0 20 H -1 V -1 H 20 Z" fill="currentColor" />
+    </svg>
+  )
+}
+
+/* Corner wings sit under the left/right edges and flare the notch outward. */
+
 function navClass({ isActive }) {
   return isActive ? 'nav-link nav-link-active' : 'nav-link'
 }
 
-function ToolsMenu({ open, setOpen }) {
+/**
+ * Desktop nav island: every item (Tools, Scam Radar, Learn) sits centered
+ * in a notched surface, and a single pill slides between them with a
+ * spring-like ease — mirroring the reference `layoutId` pill. The pill
+ * follows the active route, then the hovered item, then back.
+ */
+function NavIsland({ toolsOpen, setToolsOpen }) {
+  const navRef = useRef(null)
+  const pillRef = useRef(null)
+  const { simpleMode } = useSimpleMode()
+  const location = useLocation()
+
+  const activeKey = useMemo(() => {
+    if (toolsOpen) return 'tools'
+    if (location.pathname.startsWith('/scam-radar')) return '/scam-radar'
+    if (location.pathname.startsWith('/learn')) return '/learn'
+    return null
+  }, [toolsOpen, location.pathname])
+
+  const [hoverKey, setHoverKey] = useState(null)
+  const targetKey = hoverKey ?? activeKey
+
+  const move = useCallback(
+    (animate) => {
+      const pill = pillRef.current
+      const nav = navRef.current
+      if (!pill || !nav) return
+      const el = targetKey ? nav.querySelector(`[data-nav-key="${targetKey}"]`) : null
+      if (!el) {
+        gsap.to(pill, { autoAlpha: 0, overwrite: true, duration: animate ? 0.2 : 0 })
+        return
+      }
+      const navRect = nav.getBoundingClientRect()
+      const rect = el.getBoundingClientRect()
+      const to = {
+        x: rect.left - navRect.left,
+        y: rect.top - navRect.top,
+        width: rect.width,
+        height: rect.height,
+        autoAlpha: 1,
+      }
+      if (animate && !simpleMode) {
+        gsap.to(pill, { ...to, duration: 0.5, ease: 'back.out(1.4)', overwrite: true })
+      } else {
+        gsap.set(pill, to)
+      }
+    },
+    [targetKey, simpleMode],
+  )
+
+  const firstRef = useRef(true)
+  useLayoutEffect(() => {
+    move(!firstRef.current)
+    firstRef.current = false
+    const nav = navRef.current
+    if (!nav) return undefined
+    const ro = new ResizeObserver(() => move(false))
+    ro.observe(nav)
+    const onResize = () => move(false)
+    window.addEventListener('resize', onResize)
+    // Centered layout can shift when webfonts swap without changing the
+    // island's own size, so re-measure once fonts settle.
+    let cancelled = false
+    document.fonts?.ready.then(() => {
+      if (!cancelled) move(false)
+    })
+    return () => {
+      cancelled = true
+      ro.disconnect()
+      window.removeEventListener('resize', onResize)
+    }
+  }, [move])
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label="Main"
+      className="nav-island items-center"
+      onPointerLeave={() => setHoverKey(null)}
+    >
+      <span ref={pillRef} className="nav-pill" aria-hidden="true" />
+
+      <div className="relative z-10 flex items-center gap-1">
+        <ToolsMenu
+          open={toolsOpen}
+          setOpen={setToolsOpen}
+          dataNavKey="tools"
+          onEnter={() => setHoverKey('tools')}
+          onLeave={() => setHoverKey(null)}
+        />
+        <NavLink
+          to="/scam-radar"
+          className={navClass}
+          data-nav-key="/scam-radar"
+          onPointerEnter={() => setHoverKey('/scam-radar')}
+        >
+          Scam Radar
+        </NavLink>
+        <NavLink
+          to="/learn"
+          className={navClass}
+          data-nav-key="/learn"
+          onPointerEnter={() => setHoverKey('/learn')}
+        >
+          Learn
+        </NavLink>
+      </div>
+    </nav>
+  )
+}
+
+function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
   const ref = useRef(null)
   const triggerRef = useRef(null)
 
@@ -61,13 +213,14 @@ function ToolsMenu({ open, setOpen }) {
   }, [open, setOpen])
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onPointerEnter={onEnter} onPointerLeave={onLeave}>
       <button
         ref={triggerRef}
         type="button"
         aria-expanded={open}
         aria-controls="tools-panel"
         onClick={() => setOpen(!open)}
+        data-nav-key={dataNavKey}
         className={`nav-link ${open ? 'nav-link-active' : ''}`}
       >
         Tools
@@ -81,7 +234,7 @@ function ToolsMenu({ open, setOpen }) {
       {open ? (
         <div
           id="tools-panel"
-          className="absolute left-0 top-full z-50 mt-2 w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-[var(--bg)] p-5 shadow-2xl"
+          className="absolute left-0 top-full z-50 mt-3 w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-[var(--bg)] p-5 shadow-2xl"
         >
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
             {GROUPS.map((group) => (
@@ -167,33 +320,15 @@ export default function Navbar() {
 
   return (
     <header ref={headerRef} className="site-nav">
-      <div className="wrap flex h-16 items-center justify-between gap-4">
+      <div className="wrap flex h-16 items-center justify-between gap-4 xl:hidden">
         <Wordmark />
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          <ToolsMenu open={toolsOpen} setOpen={setToolsOpen} />
-          <NavLink to="/scam-radar" className={navClass}>
-            Scam Radar
-          </NavLink>
-          <NavLink to="/learn" className={navClass}>
-            Learn
-          </NavLink>
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <div className="hidden xl:block">
-            <SimpleModeToggle compact />
-          </div>
-          <Button to="/scam-checker" size="sm" variant="primary" className="hidden sm:inline-flex">
-            Check a scam
-            <Icon name="arrowRight" size={16} />
-          </Button>
-
           <button
             ref={menuButtonRef}
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink"
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
@@ -204,9 +339,34 @@ export default function Navbar() {
         </div>
       </div>
 
+      <div className="relative hidden h-16 xl:block">
+        <div className="notch-bar">
+          <NotchLeftWing />
+          <NotchRightWing />
+
+          <Wordmark />
+
+          <span className="notch-sep" aria-hidden="true" />
+
+          <NavIsland toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} />
+
+          <span className="notch-sep" aria-hidden="true" />
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <SimpleModeToggle compact />
+            <Button to="/scam-checker" size="sm" variant="primary">
+              Check a scam
+              <Icon name="arrowRight" size={16} />
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {mobileOpen ? (
         <div
           id="mobile-menu"
+          data-lenis-prevent
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-[var(--bg)] px-4 pb-6 pt-4 lg:hidden"
         >
           <Button to="/scam-checker" variant="primary" className="w-full" onClick={() => setMobileOpen(false)}>
@@ -224,7 +384,7 @@ export default function Navbar() {
                       <NavLink
                         to={link.to}
                         className={({ isActive }) =>
-                          `flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 ${
+                          `flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 transition-colors ${
                             isActive
                               ? 'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-ink'
                               : 'text-ink-soft hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink'

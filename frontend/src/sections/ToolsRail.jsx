@@ -85,7 +85,7 @@ export default function ToolsRail() {
           </p>
         </div>
 
-        <div className="js-rail-viewport mt-10 overflow-x-auto pb-2" style={{ scrollSnapType: 'x mandatory' }}>
+        <div className="js-rail-viewport mt-10 overflow-x-auto pb-2" data-lenis-prevent style={{ scrollSnapType: 'x mandatory' }}>
           <div
             className="js-rail-track flex gap-5"
             style={{ paddingInline: 'max(1.25rem, calc((100vw - 1180px) / 2 + 2rem))' }}
