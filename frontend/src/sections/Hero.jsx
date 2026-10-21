@@ -138,6 +138,13 @@ export default function Hero() {
       // The scroll cue only makes sense before the sequence starts.
       tl.to(q('.cinematic__cue'), { autoAlpha: 0, duration: 0.06, immediateRender: false }, 0.04)
 
+      // The brand line holds the first scene, then leaves with it.
+      tl.to(
+        q('.hero__tagline'),
+        { autoAlpha: 0, y: -18, duration: 0.12, ease: 'power1.in', immediateRender: false },
+        0.86,
+      )
+
       return undefined
     },
     { scope, dependencies: [simpleMode], revertOnUpdate: true },
@@ -153,6 +160,23 @@ export default function Hero() {
       gsap.set(stage, { autoAlpha: 0 })
       const tl = gsap.timeline({ paused: true })
       tl.to(stage, { autoAlpha: 1, duration: 0.9, ease: 'power2.out', stagger: 0.12 })
+
+      // The brand line arrives just after the headline: the quiet words first,
+      // then the lit one lands with a pulse and draws its own rule.
+      const words = q('.hero__word')
+      const accent = q('.hero__word--accent')[0]
+      if (words.length && accent) {
+        const quiet = words.filter((word) => word !== accent)
+        gsap.set(words, { autoAlpha: 0, y: 14 })
+        gsap.set(accent, { '--underline': 0 })
+        tl.to(quiet, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.08 }, 0.5)
+        const accentAt = 0.5 + quiet.length * 0.08 + 0.08
+        tl.to(accent, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, accentAt)
+        tl.to(accent, { '--glow-k': 2.6, duration: 0.16, ease: 'power2.out' }, accentAt + 0.4)
+        tl.to(accent, { '--glow-k': 1, duration: 0.8, ease: 'power2.inOut' }, accentAt + 0.56)
+        tl.to(accent, { '--underline': 1, duration: 0.6, ease: 'power2.inOut' }, accentAt + 0.62)
+      }
+
       const unsubscribe = whenIntroDone(() => tl.play(0))
       return () => unsubscribe()
     },
@@ -195,6 +219,15 @@ export default function Hero() {
 
       <div className="wrap cinematic__stage">
         <div className="cinematic__copy">
+          <p className="hero__tagline">
+            <span className="hero__tagline-mark" aria-hidden="true" />
+            <span className="hero__tagline-words">
+              <span className="hero__word">Trust</span>{' '}
+              <span className="hero__word">nothing.</span>{' '}
+              <span className="hero__word hero__word--accent">Verify</span>{' '}
+              <span className="hero__word">everything.</span>
+            </span>
+          </p>
           {BEATS.map((beat) => (
             <div className="beat" key={beat.id} data-beat={beat.id}>
               <p className="beat__eyebrow">{beat.label}</p>

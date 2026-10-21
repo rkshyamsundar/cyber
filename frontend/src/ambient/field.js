@@ -1,3 +1,4 @@
+import gsap from 'gsap'
 import { mood } from './mood'
 
 /**
@@ -46,20 +47,54 @@ function parseColor(value) {
 export function readPalette() {
   const cs = getComputedStyle(document.documentElement)
   const token = (name) => parseColor(cs.getPropertyValue(name) || '')
+  const dark = document.documentElement.dataset.theme !== 'light'
   return {
     ink: token('--ink'),
     soft: token('--ink-soft'),
     warn: token('--warn'),
     danger: token('--danger'),
     ok: token('--ok'),
+    pool: token('--ambient-pool'),
+    wash: token('--ambient-wash'),
     bg: token('--bg'),
     deep: token('--bg-deep'),
-    dark: document.documentElement.dataset.theme !== 'light',
+    dark,
+    // the specks stay quiet on paper and quieter still on ink
+    particleOpacity: dark ? 0.46 : 0.3,
+    gridOpacity: dark ? 0.1 : 0.08,
+    lightOpacity: dark ? 0.075 : 0.045,
+    // on ink the specks take the mood's colour; on paper they stay graphite
+    tintMix: dark ? 0.78 : 0.3,
   }
 }
 
-/** The mood's `tint` is a position on this ordered ramp — 0 ink … 4 teal. */
-const RAMP = ['ink', 'soft', 'warn', 'danger', 'ok']
+/** Blend two palettes so a theme change can ease across. */
+function lerpLook(from, to, t) {
+  const mix = (a, b) => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ]
+  return {
+    ink: mix(from.ink, to.ink),
+    soft: mix(from.soft, to.soft),
+    warn: mix(from.warn, to.warn),
+    danger: mix(from.danger, to.danger),
+    ok: mix(from.ok, to.ok),
+    pool: mix(from.pool, to.pool),
+    wash: mix(from.wash, to.wash),
+    bg: mix(from.bg, to.bg),
+    deep: mix(from.deep, to.deep),
+    dark: t < 0.5 ? from.dark : to.dark,
+    particleOpacity: from.particleOpacity + (to.particleOpacity - from.particleOpacity) * t,
+    gridOpacity: from.gridOpacity + (to.gridOpacity - from.gridOpacity) * t,
+    lightOpacity: from.lightOpacity + (to.lightOpacity - from.lightOpacity) * t,
+    tintMix: from.tintMix + (to.tintMix - from.tintMix) * t,
+  }
+}
+
+/** The mood's `tint` is a position on this ordered ramp — 0 calm … 4 teal. */
+const RAMP = ['wash', 'soft', 'warn', 'danger', 'ok']
 
 export function rampColor(tint, palette) {
   const stops = RAMP.map((key) => palette[key])
@@ -548,40 +583,55 @@ export function mountField(container, THREE) {
 
   /* -------------------------------------------------------------- palette */
   let palette = readPalette()
-  let tintKey = ''
+  let washKey = ''
+  const themeTween = { t: 1 }
 
   /** The tint drives the particles, the grid and the CSS atmosphere at once. */
   function syncTint() {
     const tint = rampColor(mood.tint, palette)
-    const key = tint.map((channel) => Math.round(channel * 255)).join(',')
-    if (key === tintKey) return
-    tintKey = key
+    const key = tint.map((channel) => Math.round(channel * 255)).join(' ')
+    if (key === washKey) return
+    washKey = key
     uniforms.uColorA.value.setRGB(
-      palette.ink[0] + (tint[0] - palette.ink[0]) * 0.78,
-      palette.ink[1] + (tint[1] - palette.ink[1]) * 0.78,
-      palette.ink[2] + (tint[2] - palette.ink[2]) * 0.78,
+      palette.ink[0] + (tint[0] - palette.ink[0]) * palette.tintMix,
+      palette.ink[1] + (tint[1] - palette.ink[1]) * palette.tintMix,
+      palette.ink[2] + (tint[2] - palette.ink[2]) * palette.tintMix,
     )
     container.style.setProperty('--ambient-tint', key)
   }
 
-  function applyPalette() {
-    palette = readPalette()
-    tintKey = ''
+  /** Push the live palette into the shaders and the CSS. */
+  function writeLook(look) {
+    palette = look
+    uniforms.uColorB.value.setRGB(look.ink[0], look.ink[1], look.ink[2])
+    uniforms.uScanColor.value.setRGB(look.ok[0], look.ok[1], look.ok[2])
+    uniforms.uGridColor.value.setRGB(look.soft[0], look.soft[1], look.soft[2])
+    uniforms.uOpacity.value = look.particleOpacity
+    uniforms.uGridOpacity.value = look.gridOpacity
+    lightMaterial.color.setRGB(look.pool[0], look.pool[1], look.pool[2])
+    rippleMaterial.color.setRGB(look.ok[0], look.ok[1], look.ok[2])
+    lineMaterial.color.setRGB(look.soft[0], look.soft[1], look.soft[2])
+    washKey = ''
     syncTint()
-    uniforms.uColorB.value.setRGB(palette.ink[0], palette.ink[1], palette.ink[2])
-    uniforms.uScanColor.value.setRGB(palette.ok[0], palette.ok[1], palette.ok[2])
-    uniforms.uGridColor.value.setRGB(palette.soft[0], palette.soft[1], palette.soft[2])
-    // dim enough that a speck can never punch a hole in the text behind it
-    uniforms.uOpacity.value = palette.dark ? 0.46 : 0.3
-    uniforms.uGridOpacity.value = palette.dark ? 0.1 : 0.08
-    lightMaterial.color.setRGB(palette.ink[0], palette.ink[1], palette.ink[2])
-    rippleMaterial.color.setRGB(palette.ok[0], palette.ok[1], palette.ok[2])
-    lineMaterial.color.setRGB(palette.soft[0], palette.soft[1], palette.soft[2])
+  }
+
+  /** A theme change eases across — it never snaps. */
+  function applyPalette() {
+    const next = readPalette()
+    const from = palette
+    gsap.killTweensOf(themeTween)
+    themeTween.t = 0
+    gsap.to(themeTween, {
+      t: 1,
+      duration: 0.55,
+      ease: 'power2.inOut',
+      onUpdate: () => writeLook(lerpLook(from, next, themeTween.t)),
+    })
   }
 
   const themeObserver = new MutationObserver(() => applyPalette())
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  applyPalette()
+  writeLook(palette)
 
   /* --------------------------------------------------------------- resize */
   function resize() {
@@ -622,6 +672,7 @@ export function mountField(container, THREE) {
   let flow = 0
   let frames = 0
   const recent = []
+  let parallax = 0
 
   /** Everything the mood owns, copied into the shaders. */
   function applyMood(dt) {
@@ -635,6 +686,12 @@ export function mountField(container, THREE) {
     uniforms.uGrid.value = mood.grid
     uniforms.uScan.value = mood.scan
     uniforms.uScanY.value = height - mood.scanY
+    // the paper's pools of light drift with the page
+    const next = Math.round((mood.scroll - 0.5) * 120)
+    if (next !== parallax) {
+      parallax = next
+      container.style.setProperty('--ambient-parallax', String(parallax))
+    }
     syncTint()
   }
 
@@ -698,7 +755,7 @@ export function mountField(container, THREE) {
 
     // the spotlight trails the cursor
     light.position.set(eased.x, eased.y, -40)
-    lightMaterial.opacity = (palette.dark ? 0.075 : 0.045) * (0.35 + 0.65 * uniforms.uRepel.value)
+    lightMaterial.opacity = palette.lightOpacity * (0.35 + 0.65 * uniforms.uRepel.value)
 
     // depth layers move at their own speeds
     const scroll = mood.scroll
@@ -839,7 +896,7 @@ export function mountField2D(container) {
     const tint = rampColor(mood.tint, palette)
     const color = `rgb(${tint.map((c) => Math.round(c * 255)).join(',')})`
     ctx.fillStyle = color
-    const alpha = palette.dark ? 0.42 : 0.26
+    const alpha = palette.particleOpacity * 0.9
     const dotSize = 1.4
 
     dots.forEach((dot) => {

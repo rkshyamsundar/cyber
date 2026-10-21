@@ -35,7 +35,7 @@ export default function AmbientField() {
         handle = mountField(ref.current, THREE)
       } catch {
         if (cancelled || !ref.current) return
-        ref.current.replaceChildren()
+        ref.current.querySelector('canvas')?.remove()
         handle = mountField2D(ref.current)
       }
     }
@@ -55,5 +55,14 @@ export default function AmbientField() {
     return detach
   }, [pathname])
 
-  return <div className="ambient" ref={ref} aria-hidden="true" />
+  return (
+    <div className="ambient" ref={ref} aria-hidden="true">
+      {/* soft pools of light — paper only, the dark theme keeps its own air */}
+      <span className="ambient__orbs">
+        <span className="ambient__orb ambient__orb--sand" />
+        <span className="ambient__orb ambient__orb--sage" />
+        <span className="ambient__orb ambient__orb--blush" />
+      </span>
+    </div>
+  )
 }

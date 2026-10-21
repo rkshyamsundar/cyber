@@ -43,7 +43,8 @@
   --r-pill: 999px;
 
   /* elevation — depth comes from tone, not blur */
-  --shadow-1: 0 24px 60px -40px rgba(0, 0, 0, 0.9);
+  --shadow-1: 0 1px 2px rgba(38, 30, 18, 0.05), 0 10px 30px -16px rgba(38, 30, 18, 0.18);
+  --shadow-2: 0 2px 6px rgba(38, 30, 18, 0.06), 0 22px 48px -24px rgba(38, 30, 18, 0.22);
 
   /* motion — fast feedback vs slow cinematic */
   --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
@@ -89,13 +90,20 @@
   --emphasis: #131316;
   --accent-2: #8a6216;
 
-  --ok: #0b6e5c;
+  --ok: #0b8f6a;
+  /* The safe accent, lit: the hero's brand signature. Dark enough for paper. */
+  --ok-lit: #07704f;
   --warn: #8a6216;
   --warn-ink: #f4f1ea;
-  --danger: #b33a2c;
+  --danger: #b2402a;
   --danger-ink: #f4f1ea;
 
   --focus: #131316;
+
+  /* the cursor's pool of light on paper */
+  --ambient-pool: #fffdf6;
+  /* the calm end of the mood ramp — warm on paper */
+  --ambient-wash: #b8925a;
 }
 
 /* Deep ink — the primary, art-directed theme.
@@ -127,19 +135,21 @@ html.is-inverted .rail__dot {
   --accent-2: #d9a94e;
 
   --ok: #3fbfa4;
+  /* The safe accent, lit: the hero's brand signature. */
+  --ok-lit: #2ee6a6;
   --warn: #d9a94e;
   --warn-ink: #241a02;
   --danger: #e0685a;
   --danger-ink: #2a0b09;
 
   --focus: #edeae3;
-}
 
-/* Inside the dark theme the inverse band is the *deepest* tone on the
-   page, so it still reads as a distinct stage. */
-[data-theme="dark"] .band-inverse {
-  --bg: #060708;
-  --bg-deep: #030405;
+  /* the cursor's pool of light on ink */
+  --ambient-pool: #edeae3;
+  /* the calm end of the mood ramp — on ink that is the ink itself */
+  --ambient-wash: #edeae3;
+
+  --shadow-1: 0 24px 60px -40px rgba(0, 0, 0, 0.9);
 }
 
 /* Aliases so existing utility names stay theme-aware. */
@@ -177,6 +187,10 @@ html.is-inverted .rail__dot {
     font-size: 17px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    /* a theme change eases across — it never snaps */
+    transition:
+      background-color 520ms var(--ease-ui),
+      color 520ms var(--ease-ui);
   }
 
   h1,
@@ -386,6 +400,10 @@ html.is-inverted .rail__dot {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-2);
+    transition:
+      border-color var(--dur-slow) var(--ease-ui),
+      background-color var(--dur-slow) var(--ease-ui),
+      box-shadow var(--dur-slow) var(--ease-ui);
   }
 
   .card {
@@ -396,6 +414,7 @@ html.is-inverted .rail__dot {
     transition:
       border-color var(--dur-slow) var(--ease-ui),
       background-color var(--dur-slow) var(--ease-ui),
+      box-shadow var(--dur-slow) var(--ease-ui),
       transform var(--dur-ui) var(--ease-ui);
   }
 
@@ -1238,6 +1257,11 @@ body.is-intro {
   pointer-events: none;
   opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* Paper gets a little more tooth than ink. */
+[data-theme='light'] .grain {
+  opacity: 0.07;
 }
 
 /* Simple Mode: larger type, no motion, no grain */

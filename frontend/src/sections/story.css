@@ -42,6 +42,84 @@
   opacity: 0;
 }
 
+/* the brand signature — quiet, persistent, one word lit */
+.hero__tagline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  /* the trailing letter-space would hang past the column */
+  margin-right: -0.18em;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+.hero__tagline-mark {
+  flex: none;
+  width: 20px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ok-lit) 72%, transparent);
+}
+
+.hero__tagline-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+}
+
+.hero__word {
+  display: inline-block;
+}
+
+.hero__word--accent {
+  --glow-k: 1;
+  --underline: 1;
+  position: relative;
+  isolation: isolate;
+  color: var(--ok-lit);
+  font-weight: 700;
+  text-shadow:
+    0 1px 16px color-mix(in srgb, var(--bg) 78%, transparent),
+    0 0 12px color-mix(in srgb, var(--ok-lit) calc(45% * var(--glow-k)), transparent);
+}
+
+/* On paper a glow turns muddy, so the lit word gets a faint wash behind it
+   instead — the same accent, held down low. */
+[data-theme='light'] .hero__word--accent {
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+[data-theme='light'] .hero__word--accent::before {
+  content: '';
+  position: absolute;
+  inset: -0.12em -0.34em;
+  z-index: -1;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ok-lit) 11%, transparent);
+}
+
+/* the rule that draws itself under the lit word */
+.hero__word--accent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.42em;
+  height: 1px;
+  background: var(--ok-lit);
+  opacity: 0.9;
+  transform: scaleX(var(--underline));
+  transform-origin: left center;
+}
+
 .beat__eyebrow {
   font-family: var(--font-mono);
   font-size: var(--t-meta);
@@ -93,6 +171,10 @@
   box-shadow: var(--shadow-1);
   overflow: hidden;
   transform: translateZ(0);
+  transition:
+    background-color 520ms var(--ease-ui),
+    border-color 520ms var(--ease-ui),
+    box-shadow 520ms var(--ease-ui);
 }
 
 .phone__notch {
@@ -484,6 +566,12 @@ html.simple-mode .beat {
 
 html.simple-mode .cinematic__copy {
   min-height: 0;
+}
+
+/* the brand line simply sits above the stacked beats */
+html.simple-mode .hero__tagline {
+  position: static;
+  margin-bottom: var(--s-6);
 }
 
 html.simple-mode .cinematic__stage {
