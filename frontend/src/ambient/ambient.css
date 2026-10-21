@@ -1,0 +1,112 @@
+/* ============================================================
+   The ambient layer — a fixed canvas behind everything.
+   Atmosphere only: it never sits between the reader and the text.
+   ============================================================ */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+
+  /* the static ground, used until (or unless) the field takes over.
+     --ambient-tint is written by the field as the mood moves. */
+  background:
+    radial-gradient(
+      120% 78% at 50% 4%,
+      rgb(var(--ambient-tint, 237, 234, 227) / 11%),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 55% at 82% 74%,
+      rgb(var(--ambient-tint, 237, 234, 227) / 6%),
+      transparent 68%
+    ),
+    radial-gradient(125% 85% at 50% 8%, color-mix(in srgb, var(--surface) 62%, transparent), transparent 64%),
+    radial-gradient(95% 70% at 84% 82%, color-mix(in srgb, var(--ink) 5%, transparent), transparent 72%);
+}
+
+[data-theme='light'] .ambient {
+  background:
+    radial-gradient(
+      120% 78% at 50% 4%,
+      rgb(var(--ambient-tint, 19, 19, 22) / 13%),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 55% at 82% 74%,
+      rgb(var(--ambient-tint, 19, 19, 22) / 7%),
+      transparent 68%
+    ),
+    radial-gradient(125% 85% at 50% 8%, color-mix(in srgb, var(--surface) 85%, transparent), transparent 64%),
+    radial-gradient(95% 70% at 84% 82%, color-mix(in srgb, var(--ink) 4%, transparent), transparent 72%);
+}
+
+/* the field is live — the static ground steps aside */
+.ambient--live {
+  background: none;
+}
+
+.ambient canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Vignette: the edges fall away, the centre stays clean for text. */
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    128% 96% at 50% 44%,
+    transparent 40%,
+    color-mix(in srgb, var(--bg-deep) 62%, transparent) 100%
+  );
+}
+
+[data-theme='light'] .ambient::after {
+  background: radial-gradient(
+    128% 96% at 50% 44%,
+    transparent 44%,
+    color-mix(in srgb, var(--ink) 11%, transparent) 100%
+  );
+}
+
+/* ---------- the words stay readable over the field ---------- */
+
+/* A soft halo of the page colour under the story copy: the field's specks
+   can never punch through a letter. */
+.cinematic__copy,
+.beat__title,
+.beat__body,
+.beat__eyebrow {
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+/* ---------- hero: the phone sits in a soft pool of light ---------- */
+
+.cinematic__device {
+  isolation: isolate;
+}
+
+.hero__glow {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ink) 11%, transparent),
+    transparent 72%
+  );
+}
+
+.phone {
+  z-index: 1;
+}

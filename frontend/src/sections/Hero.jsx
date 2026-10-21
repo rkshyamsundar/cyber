@@ -159,6 +159,33 @@ export default function Hero() {
     { scope, dependencies: [simpleMode], revertOnUpdate: true },
   )
 
+  // The device sits in a pool of light that follows the scroll.
+  useGSAP(
+    () => {
+      if (simpleMode) return undefined
+      const q = gsap.utils.selector(scope)
+      const glow = q('.hero__glow')[0]
+      if (!glow) return undefined
+      gsap.fromTo(
+        glow,
+        { opacity: 0.18, scale: 0.94 },
+        {
+          opacity: 0.85,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: scope.current,
+            start: 'top top',
+            end: '+=100%',
+            scrub: 0.9,
+          },
+        },
+      )
+      return undefined
+    },
+    { scope, dependencies: [simpleMode], revertOnUpdate: true },
+  )
+
   return (
     <section id="hero" ref={scope} data-section data-label="Start" className="cinematic">
       <h1 className="sr-only">
@@ -189,6 +216,7 @@ export default function Hero() {
         </div>
 
         <div className="cinematic__device">
+          <div className="hero__glow" aria-hidden="true" />
           <div className="phone">
             <div className="phone__notch" />
             <div className="phone__screen">

@@ -6,7 +6,8 @@
 /* ---------- cinematic stage ---------- */
 .cinematic {
   position: relative;
-  background: var(--bg);
+  /* transparent: the ambient field is the ground behind the story */
+  background: transparent;
   overflow: clip;
 }
 
@@ -404,7 +405,8 @@
 .path {
   position: relative;
   overflow: clip;
-  background: var(--bg-deep);
+  /* the deeper tone, held translucent so the field still breathes through */
+  background: color-mix(in srgb, var(--bg-deep) 55%, transparent);
 }
 
 .path__stage {

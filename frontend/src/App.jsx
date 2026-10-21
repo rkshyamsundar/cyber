@@ -8,6 +8,7 @@ import Preloader from './components/Preloader'
 import Cursor from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
 import RouteErrorBoundary from './components/RouteErrorBoundary'
+import AmbientField from './ambient/AmbientField'
 import { DESIGN_PROPS } from './config/design'
 import { useSimpleMode } from './context/SimpleModeContext'
 import { initSmoothScroll, destroySmoothScroll, resetScroll, scrollToTarget } from './lib/scroll'
@@ -54,6 +55,7 @@ function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AmbientField />
       <Preloader />
       <Cursor />
       <ScrollProgress />
