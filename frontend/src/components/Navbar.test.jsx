@@ -29,7 +29,7 @@ describe('Navbar tools dropdown', () => {
   it('drops Awareness and About from the Tools dropdown', () => {
     renderNav()
     openTools()
-    const panel = screen.getByRole('button', { name: /^tools$/i }).parentElement
+    const panel = document.getElementById('tools-panel')
     expect(panel.textContent).not.toMatch(/Awareness Hub/i)
     expect(panel.textContent).not.toMatch(/About IsItAScam/i)
   })
@@ -37,14 +37,14 @@ describe('Navbar tools dropdown', () => {
   it('drops Scam Radar from the Tools dropdown', () => {
     renderNav()
     openTools()
-    const panel = screen.getByRole('button', { name: /^tools$/i }).parentElement
+    const panel = document.getElementById('tools-panel')
     expect(panel.textContent).not.toMatch(/Scam Radar/i)
   })
 
   it('keeps the safety modules in the Tools dropdown', () => {
     renderNav()
     openTools()
-    const panel = screen.getByRole('button', { name: /^tools$/i }).parentElement
+    const panel = document.getElementById('tools-panel')
     expect(panel.textContent).toMatch(/Scam Checker/i)
     expect(panel.textContent).toMatch(/App Safety Scanner/i)
     expect(panel.textContent).toMatch(/Digital Arrest Trainer/i)

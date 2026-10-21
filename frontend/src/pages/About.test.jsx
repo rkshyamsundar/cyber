@@ -17,72 +17,71 @@ function renderAbout() {
   )
 }
 
+const SECTIONS = [
+  'about-intro',
+  'about-why',
+  'about-tools',
+  'about-limits',
+  'about-privacy',
+  'about-sources',
+  'about-emergency',
+  'about-contact',
+]
+
 describe('About page structure', () => {
-  it('renders the mission hero with the agreed headline', () => {
+  it('renders exactly the eight sections, in order', () => {
     renderAbout()
-    const h1 = screen.getByRole('heading', { level: 1 })
-    expect(h1.textContent).toMatch(/Trust should be earned/i)
-    expect(h1.textContent).toMatch(/Safety should be accessible/i)
+    const ids = Array.from(document.querySelectorAll('[data-section]')).map((el) => el.id)
+    expect(ids).toEqual(SECTIONS)
   })
 
-  it('has exactly one h1 and a sensible heading order', () => {
+  it('has one h1 and a heading for every section', () => {
     renderAbout()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getAllByRole('heading', { level: 2 }).length).toBeGreaterThanOrEqual(4)
-  })
-
-  it('is built from five sections', () => {
-    renderAbout()
-    for (const id of [
-      'about-hero',
-      'about-problem',
-      'about-help',
-      'about-trust',
-      'about-closing',
-    ]) {
-      expect(document.getElementById(id)).toBeTruthy()
-    }
-    expect(document.querySelectorAll('[data-section]')).toHaveLength(5)
-  })
-
-  it('keeps the feedback anchor the footer links to', () => {
-    renderAbout()
-    expect(document.getElementById('feedback')).toBeTruthy()
-    expect(screen.getByLabelText(/What worked/i)).toBeTruthy()
-    expect(screen.getByLabelText(/What could be better/i)).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/About IsItAScam\?/i)
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(SECTIONS.length - 1)
   })
 })
 
-describe('About page calls to action', () => {
-  it('links the hero to the Scam Checker and the guides', () => {
+describe('About page tools', () => {
+  it('links all seven tools to real routes', () => {
     renderAbout()
-    const hero = document.getElementById('about-hero')
-    const hrefs = within(hero)
-      .getAllByRole('link')
-      .map((l) => l.getAttribute('href'))
-    expect(hrefs).toContain('/scam-checker')
-    expect(hrefs).toContain('/learn')
-  })
-
-  it('links every capability to a real route', () => {
-    renderAbout()
-    const section = document.getElementById('about-help')
+    const section = document.getElementById('about-tools')
     const links = within(section).getAllByRole('link')
-    expect(links.length).toBeGreaterThanOrEqual(7)
-    links.forEach((l) => {
-      expect(l.getAttribute('href')).toMatch(/^\//)
-    })
+    expect(links.map((l) => l.getAttribute('href'))).toEqual([
+      '/scam-checker',
+      '/digital-arrest-trainer',
+      '/app-scanner',
+      '/pause-protect',
+      '/report-scam',
+      '/scam-radar',
+      '/learn',
+    ])
   })
+})
 
-  it('links the closing section to the checker, guides and report builder', () => {
+describe('About page emergency destinations', () => {
+  it('links to the real official helpline and portal', () => {
     renderAbout()
-    const closing = document.getElementById('about-closing')
-    const hrefs = within(closing)
+    const section = document.getElementById('about-emergency')
+    const hrefs = within(section)
       .getAllByRole('link')
       .map((l) => l.getAttribute('href'))
-    expect(hrefs).toContain('/scam-checker')
-    expect(hrefs).toContain('/learn')
-    expect(hrefs).toContain('/report-scam')
+    expect(hrefs).toContain('tel:1930')
+    expect(hrefs).toContain('https://cybercrime.gov.in/')
+  })
+
+  it('makes the email links usable', () => {
+    renderAbout()
+    const section = document.getElementById('about-contact')
+    const hrefs = within(section)
+      .getAllByRole('link')
+      .map((l) => l.getAttribute('href'))
+    expect(hrefs.length).toBeGreaterThanOrEqual(3)
+    hrefs.forEach((h) => {
+      expect(h.startsWith('mailto:')).toBe(true)
+      expect(h).toMatch(/subject=/)
+    })
   })
 })
 
@@ -107,40 +106,45 @@ describe('About page claims stay honest', () => {
     const text = document.body.textContent
     expect(text).not.toMatch(/files (a|the) complaint for you/i)
     expect(text).not.toMatch(/automatically (files|reports|submits)/i)
+    expect(text).not.toMatch(/complaint (was|has been) (filed|submitted)/i)
   })
 
-  it('states that nothing is stored and flags the one exception', () => {
+  it('states the privacy position and the Google Play exception', () => {
     renderAbout()
-    const text = document.body.textContent
-    expect(text).toMatch(/never written to disk/i)
-    expect(text).toMatch(/sent to Google/i)
-  })
-
-  it('keeps the privacy gap and the limitations visible', () => {
-    renderAbout()
-    const section = document.getElementById('about-trust')
+    const section = document.getElementById('about-privacy')
+    expect(section.textContent).toMatch(/nothing you type is stored/i)
+    expect(section.textContent).toMatch(/sent to Google/i)
     expect(section.textContent).toMatch(/no published privacy policy/i)
-    expect(section.textContent).toMatch(/not proof/i)
-    expect(section.textContent).toMatch(/not a guarantee/i)
   })
 
-  it('carries the PO5 / PO6 / SDG16 mapping', () => {
+  it('keeps the limitations visible', () => {
     renderAbout()
-    const text = document.body.textContent
-    expect(text).toMatch(/PO5/)
-    expect(text).toMatch(/PO6/)
-    expect(text).toMatch(/SDG 16/)
+    const section = document.getElementById('about-limits')
+    expect(section.textContent).toMatch(/not an official government/i)
+    expect(section.textContent).toMatch(/indicators, not guarantees/i)
+    expect(section.textContent).toMatch(/1930/)
+  })
+
+  it('distinguishes guidance from demonstrations', () => {
+    renderAbout()
+    const section = document.getElementById('about-sources')
+    expect(section.textContent).toMatch(/Official guidance/)
+    expect(section.textContent).toMatch(/Demonstration · unverified/)
+    expect(section.textContent).toMatch(/Community submissions/)
+    expect(section.textContent).toMatch(/Always verify current information through official sources/i)
+  })
+
+  it('shows the trust promise', () => {
+    renderAbout()
+    expect(
+      screen.getByText(/We will never ask you to send money, OTPs, PINs, or personal documents\./i),
+    ).toBeTruthy()
   })
 })
 
 describe('About page accessibility', () => {
-  it('labels the hero visual as an image', () => {
-    renderAbout()
-    expect(screen.getByRole('img', { name: /resolving into/i })).toBeTruthy()
-  })
-
   it('exposes every section as a labelled region', () => {
     renderAbout()
-    expect(screen.getAllByRole('region', { name: /./ }).length).toBeGreaterThanOrEqual(4)
+    expect(screen.getAllByRole('region', { name: /./ }).length).toBe(SECTIONS.length)
   })
 })
