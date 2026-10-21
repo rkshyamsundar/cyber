@@ -119,13 +119,8 @@ export default function UploadPanel({ lang = 'en' }) {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className="rounded-xl border border-dashed p-5 text-center transition-colors"
-        style={{
-          borderColor: dragging ? 'var(--ink)' : 'var(--line-strong)',
-          background: dragging
-            ? 'color-mix(in srgb, var(--ink) 6%, transparent)'
-            : 'transparent',
-        }}
+        className="dropzone"
+        data-dragging={dragging ? 'true' : 'false'}
       >
         <input
           ref={inputRef}
@@ -140,22 +135,27 @@ export default function UploadPanel({ lang = 'en' }) {
             event.target.value = ''
           }}
         />
-        <span aria-hidden="true" className="mx-auto block w-fit text-ink-soft">
-          <Icon name="file" size={26} />
-        </span>
-        <p className="mt-1.5 text-sm text-ink-soft">
-          Drag a single APK here, or choose a file up to 50 MB.
-          <span lang="hi" className="mt-0.5 block">
-            एक APK फ़ाइल यहाँ खींचें, या 50 MB तक की फ़ाइल चुनें।
+        <div className="flex items-start gap-4">
+          <span aria-hidden="true" className="mt-1 block w-fit shrink-0 text-ink-faint">
+            <Icon name="file" size={24} />
           </span>
-        </p>
-        <p id="apk-file-hint" className="meta mt-1">
+          <div>
+            <p className="dropzone__title">Drop an APK here.</p>
+            <p className="dropzone__hint">
+              Drag a single APK here, or choose a file up to 50 MB.
+              <span lang="hi" className="mt-1 block">
+                एक APK फ़ाइल यहाँ खींचें, या 50 MB तक की फ़ाइल चुनें।
+              </span>
+            </p>
+          </div>
+        </div>
+        <p id="apk-file-hint" className="meta mt-4">
           .apk only · XAPK and split APKs are not supported
           <span lang="hi" className="mt-0.5 block normal-case tracking-normal">
             केवल .apk · XAPK और स्प्लिट APK समर्थित नहीं हैं
           </span>
         </p>
-        <div className="mt-3">
+        <div className="mt-5">
           <Button
             type="button"
             variant="secondary"

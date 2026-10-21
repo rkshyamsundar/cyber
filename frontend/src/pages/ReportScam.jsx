@@ -236,15 +236,15 @@ export default function ReportScam() {
       role="tabpanel"
       aria-labelledby="tab-btn-helplines"
       tabIndex={0}
-      className="rounded-2xl border border-[#262626] bg-[#0A0A0A] p-6"
+      className="card p-6"
     >
       {/* 1930 banner */}
-      <div className="rounded-xl border border-[#06B6D4]/40 bg-[#06B6D4]/10 p-5">
-        <p className="font-mono text-xs uppercase tracking-widest text-[#06B6D4]">
+      <div className="rounded-xl border border-danger/40 bg-danger/10 p-5">
+        <p className="font-mono text-xs uppercase tracking-widest text-danger">
           Government of India &middot; National Cyber Crime Helpline
         </p>
-        <h3 className="mt-2 font-mono text-4xl font-bold text-[#FFFFFF]">1930</h3>
-        <p className="mt-2 max-w-xl text-sm text-[#A1A1AA]">
+        <h3 className="mt-2 font-mono text-4xl font-bold text-ink">1930</h3>
+        <p className="mt-2 max-w-xl text-sm text-ink-soft">
           Call within the golden hour. This can help trigger a freeze request on a
           compromised account or UPI ID. No freeze or refund is promised.
         </p>
@@ -265,7 +265,7 @@ export default function ReportScam() {
 
       {/* Bank lookup */}
       <div className="mt-6">
-        <label htmlFor="bank-lookup" className="block font-mono text-sm text-[#A1A1AA]">
+        <label htmlFor="bank-lookup" className="block font-mono text-sm text-ink-soft">
           Your bank&rsquo;s 24/7 fraud helpline
         </label>
         <div className="mt-2">
@@ -281,19 +281,19 @@ export default function ReportScam() {
         </div>
 
         {selectedBank && bankHelpline && (
-          <div className="mt-4 rounded-xl border border-[#06B6D4]/40 bg-[#06B6D4]/10 p-4">
-            <p className="font-mono text-sm text-[#A1A1AA]">{selectedBank.name}</p>
-            <p className="mt-1 font-mono text-2xl text-[#06B6D4]">{bankHelpline}</p>
+          <div className="mt-4 rounded-xl border border-danger/40 bg-danger/10 p-4">
+            <p className="font-mono text-sm text-ink-soft">{selectedBank.name}</p>
+            <p className="mt-1 font-mono text-2xl text-danger">{bankHelpline}</p>
             {bankFreezeSms ? (
-              <p className="mt-3 font-mono text-sm text-[#A1A1AA]">
-                SMS freeze: <span className="text-[#FFFFFF]">{bankFreezeSms}</span>
+              <p className="mt-3 font-mono text-sm text-ink-soft">
+                SMS freeze: <span className="text-ink">{bankFreezeSms}</span>
               </p>
             ) : null}
-            <p className="mt-3 text-sm text-[#A1A1AA]">
+            <p className="mt-3 text-sm text-ink-soft">
               Call now and ask them to block net banking, UPI and cards, and to recall
               the recent transaction. Quote your NCRP number if you already have one.
             </p>
-            <p className="mt-2 font-mono text-xs text-[#A1A1AA]/70">
+            <p className="mt-2 font-mono text-xs text-ink-faint">
               Number pending verification - confirm on your bank&rsquo;s official website or
               the back of your card.
             </p>
@@ -301,7 +301,7 @@ export default function ReportScam() {
         )}
 
         {selectedBank && !bankHelpline && (
-          <p className="mt-4 rounded-xl border border-[#262626] p-4 text-sm text-[#A1A1AA]">
+          <p className="mt-4 rounded-xl border border-line p-4 text-sm text-ink-soft">
             The helpline number for this bank will appear here once the data is
             connected. For now, call the number on the back of your debit/credit card
             or on your bank&rsquo;s official website.
@@ -309,12 +309,12 @@ export default function ReportScam() {
         )}
 
         {!selectedBank && (
-          <p className="mt-4 text-sm text-[#A1A1AA]">
+          <p className="mt-4 text-sm text-ink-soft">
             Pick your bank to see its 24/7 fraud helpline and SMS freeze command.
           </p>
         )}
 
-        <p className="mt-5 border-t border-[#262626] pt-4 text-sm text-[#A1A1AA]">
+        <p className="mt-5 border-t border-line pt-4 text-sm text-ink-soft">
           Never call a number from a message or an ad. Use the number on your card or
           this list.
         </p>
@@ -329,10 +329,10 @@ export default function ReportScam() {
       role="tabpanel"
       aria-labelledby="tab-btn-guide"
       tabIndex={0}
-      className="rounded-2xl border border-[#262626] bg-[#0A0A0A] p-6"
+      className="card p-6"
     >
-      <h3 className="font-mono text-lg text-[#FFFFFF]">The Golden Hour protocol</h3>
-      <p className="mt-2 text-sm text-[#A1A1AA]">
+      <h3 className="font-mono text-lg text-ink">The Golden Hour protocol</h3>
+      <p className="mt-2 text-sm text-ink-soft">
         Three moves, in this order. The first hour decides how much of the money comes
         back.
       </p>
@@ -355,15 +355,15 @@ export default function ReportScam() {
             body: 'Use the bank report from the next tab to dispute the transaction and request a freeze or recall. Then take the police complaint to your local cyber cell or police station, with the NCRP number, transaction details and all your evidence attached.',
           },
         ].map((s) => (
-          <li key={s.n} className="rounded-xl border border-[#262626] p-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#06B6D4]">{s.n}</p>
-            <h4 className="mt-1.5 text-lg font-semibold text-[#FFFFFF]">{s.title}</h4>
-            <p className="mt-2 text-sm text-[#A1A1AA]">{s.body}</p>
+          <li key={s.n} className="rounded-xl border border-line p-5">
+            <p className="font-mono text-xs uppercase tracking-widest text-danger">{s.n}</p>
+            <h4 className="mt-1.5 text-lg font-semibold text-ink">{s.title}</h4>
+            <p className="mt-2 text-sm text-ink-soft">{s.body}</p>
           </li>
         ))}
       </ol>
 
-      <p className="mt-6 border-t border-[#262626] pt-4 text-sm text-[#A1A1AA]">
+      <p className="mt-6 border-t border-line pt-4 text-sm text-ink-soft">
         The portal needs a mobile OTP login first, so we cannot open the form directly
         or file for you. 1930 is the real national cyber-fraud helpline.
       </p>
@@ -377,19 +377,19 @@ export default function ReportScam() {
       role="tabpanel"
       aria-labelledby="tab-btn-file"
       tabIndex={0}
-      className="rounded-2xl border border-[#262626] bg-[#0A0A0A] p-6"
+      className="card p-6"
     >
-      <h3 className="font-mono text-lg text-[#FFFFFF]">File the incident</h3>
-      <p className="mt-2 text-sm text-[#A1A1AA]">
+      <h3 className="font-mono text-lg text-ink">File the incident</h3>
+      <p className="mt-2 text-sm text-ink-soft">
         Everything below stays on this device. It is used only to build the two
         documents at the bottom.
       </p>
 
       <div className="mt-6 space-y-5">
         <div>
-          <label htmlFor="what" className="block text-sm text-[#A1A1AA]">
+          <label htmlFor="what" className="block text-sm text-ink-soft">
             What happened? (incident narrative){' '}
-            <span className="text-[#06B6D4]">required</span>
+            <span className="text-ink-faint">required</span>
           </label>
           <textarea
             id="what"
@@ -399,23 +399,23 @@ export default function ReportScam() {
             maxLength={4000}
             placeholder="Who contacted you, what they claimed, what they asked you to do, and what you did."
             aria-describedby="what-hint"
-            className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+            className="field mt-2 font-mono text-sm"
           />
-          <p id="what-hint" className="mt-1 font-mono text-xs text-[#A1A1AA]">
+          <p id="what-hint" className="mt-1 font-mono text-xs text-ink-soft">
             {what.length}/4000 characters &middot; kept only in this browser tab
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="channel" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="channel" className="block text-sm text-ink-soft">
               Scam channel
             </label>
             <select
               id="channel"
               value={channel}
               onChange={(e) => setChannel(e.target.value)}
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             >
               {CHANNELS.map((c) => (
                 <option key={c} value={c}>
@@ -426,7 +426,7 @@ export default function ReportScam() {
           </div>
 
           <div>
-            <label htmlFor="amount" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="amount" className="block text-sm text-ink-soft">
               Amount lost (&#8377;)
             </label>
             <input
@@ -437,12 +437,12 @@ export default function ReportScam() {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="when" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="when" className="block text-sm text-ink-soft">
               When it happened
             </label>
             <input
@@ -450,12 +450,12 @@ export default function ReportScam() {
               type="datetime-local"
               value={when}
               onChange={(e) => setWhen(e.target.value)}
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="bank-app" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="bank-app" className="block text-sm text-ink-soft">
               Bank or app involved
             </label>
             <input
@@ -464,12 +464,12 @@ export default function ReportScam() {
               value={bankOrApp}
               onChange={(e) => setBankOrApp(e.target.value)}
               placeholder={selectedBank?.name || 'e.g. SBI, PhonePe'}
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="utr" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="utr" className="block text-sm text-ink-soft">
               UTR / Transaction ID
             </label>
             <input
@@ -478,12 +478,12 @@ export default function ReportScam() {
               value={utr}
               onChange={(e) => setUtr(e.target.value)}
               placeholder="e.g. 412345678901"
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="ncrp" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="ncrp" className="block text-sm text-ink-soft">
               NCRP Acknowledgement Number
             </label>
             <input
@@ -494,26 +494,26 @@ export default function ReportScam() {
               onChange={(e) => setNcrp(e.target.value.replace(/[^\d]/g, '').slice(0, 15))}
               placeholder="15 digits from cybercrime.gov.in"
               aria-describedby="ncrp-hint"
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
-            <p id="ncrp-hint" className="mt-1 font-mono text-xs text-[#A1A1AA]">
+            <p id="ncrp-hint" className="mt-1 font-mono text-xs text-ink-soft">
               {ncrp.length}/15 digits
             </p>
           </div>
         </div>
 
         {/* Evidence checklist */}
-        <fieldset className="rounded-xl border border-[#262626] p-5">
-          <legend className="px-1 font-mono text-sm text-[#A1A1AA]">Evidence you have</legend>
+        <fieldset className="rounded-xl border border-line p-5">
+          <legend className="px-1 font-mono text-sm text-ink-soft">Evidence you have</legend>
           <ul className="mt-2 space-y-1.5">
             {EVIDENCE_TYPES.map((ev) => (
               <li key={ev}>
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-1 text-sm text-[#A1A1AA] hover:bg-white/5">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg px-1 py-1 text-sm text-ink-soft hover:bg-[color-mix(in_srgb,var(--ink)_8%,transparent)]">
                   <input
                     type="checkbox"
                     checked={evidence.includes(ev)}
                     onChange={() => toggleEvidence(ev)}
-                    className="mt-1 h-4 w-4 accent-[#06B6D4]"
+                    className="mt-1 h-4 w-4 accent-danger"
                   />
                   <span>{ev}</span>
                 </label>
@@ -521,7 +521,7 @@ export default function ReportScam() {
             ))}
           </ul>
           <div className="mt-4">
-            <label htmlFor="notes" className="block text-sm text-[#A1A1AA]">
+            <label htmlFor="notes" className="block text-sm text-ink-soft">
               Suspect phone numbers, UPI IDs and links
             </label>
             <textarea
@@ -531,21 +531,21 @@ export default function ReportScam() {
               onChange={(e) => setNotes(e.target.value)}
               maxLength={2000}
               placeholder="e.g. +91 98xxxxxxxx, scam@okaxis, https://sbi-kyc.xyz/login"
-              className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+              className="field mt-2 font-mono text-sm"
             />
           </div>
         </fieldset>
 
         {/* Timeline */}
-        <div className="rounded-xl border border-[#262626] p-5">
-          <h4 className="font-mono text-sm text-[#A1A1AA]">Timeline</h4>
+        <div className="rounded-xl border border-line p-5">
+          <h4 className="font-mono text-sm text-ink-soft">Timeline</h4>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <input
               type="time"
               value={entryTime}
               onChange={(e) => setEntryTime(e.target.value)}
               aria-label="Time of this event"
-              className="rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] sm:w-40"
+              className="field font-mono text-sm sm:w-40"
             />
             <input
               type="text"
@@ -553,7 +553,7 @@ export default function ReportScam() {
               onChange={(e) => setEntryText(e.target.value)}
               placeholder="e.g. Caller demanded a verification deposit"
               aria-label="Describe this event"
-              className="rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF]"
+              className="field font-mono text-sm"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault()
@@ -567,20 +567,20 @@ export default function ReportScam() {
           </div>
 
           {entries.length === 0 ? (
-            <p className="mt-4 rounded-lg border border-dashed border-[#262626] p-4 text-sm text-[#A1A1AA]">
+            <p className="mt-4 rounded-lg border border-dashed border-line p-4 text-sm text-ink-soft">
               No events yet. Add them in the order they happened &mdash; approximate
               times are fine.
             </p>
           ) : (
-            <ol className="mt-4 space-y-2 border-t border-[#262626] pt-4">
+            <ol className="mt-4 space-y-2 border-t border-line pt-4">
               {entries.map((en, i) => (
                 <li key={`${en.time}-${i}`} className="flex items-start gap-3">
-                  <span className="font-mono text-sm text-[#06B6D4]">{en.time}</span>
-                  <span className="flex-1 text-sm text-[#A1A1AA]">{en.text}</span>
+                  <span className="font-mono text-sm text-ink-faint">{en.time}</span>
+                  <span className="flex-1 text-sm text-ink-soft">{en.text}</span>
                   <button
                     type="button"
                     onClick={() => removeEntry(i)}
-                    className="text-sm text-[#A1A1AA] underline underline-offset-4 hover:text-[#FFFFFF]"
+                    className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
                     aria-label={`Remove timeline entry: ${en.text}`}
                   >
                     Remove
@@ -593,7 +593,7 @@ export default function ReportScam() {
 
         {/* Police station */}
         <div>
-          <label htmlFor="station" className="block text-sm text-[#A1A1AA]">
+          <label htmlFor="station" className="block text-sm text-ink-soft">
             Police station / district (for the police letter)
           </label>
           <input
@@ -602,7 +602,7 @@ export default function ReportScam() {
             value={station}
             onChange={(e) => setStation(e.target.value)}
             placeholder="e.g. Cyber Crime Cell, district"
-            className="mt-2 w-full rounded-md border border-[#262626] bg-[#0B0F17] px-3 py-2 font-mono text-sm text-[#FFFFFF] focus:border-[#06B6D4] focus:ring-1 focus:ring-[#06B6D4] focus:outline-none"
+            className="field mt-2 font-mono text-sm"
           />
         </div>
 
@@ -610,14 +610,14 @@ export default function ReportScam() {
       </div>
 
       {/* Downloads */}
-      <div className="mt-8 border-t border-[#262626] pt-6">
-        <p className="font-mono text-sm text-[#A1A1AA]">Export</p>
+      <div className="mt-8 border-t border-line pt-6">
+        <p className="font-mono text-sm text-ink-soft">Export</p>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
           <Button
             variant="outline"
             type="button"
             onClick={() => saveText('isitascam-bank-report.txt', bankReportText())}
-            className="flex-1 justify-center rounded-md border-[#06B6D4] py-3 font-mono text-sm font-medium text-[#06B6D4] hover:bg-[#06B6D4]/10"
+            className="flex-1 justify-center font-mono text-sm"
           >
             [ Download Report for Bank ]
           </Button>
@@ -625,17 +625,17 @@ export default function ReportScam() {
             variant="outline"
             type="button"
             onClick={() => saveText('isitascam-police-report.txt', policeReportText())}
-            className="flex-1 justify-center rounded-md border-[#06B6D4] py-3 font-mono text-sm font-medium text-[#06B6D4] hover:bg-[#06B6D4]/10"
+            className="flex-1 justify-center font-mono text-sm"
           >
             [ Download Report for Police Station ]
           </Button>
         </div>
-        <p className="mt-3 text-xs text-[#A1A1AA]">
+        <p className="mt-3 text-xs text-ink-soft">
           Both documents are generated on-device from the fields above. Review before you
           use them. Nothing is sent to a server and nothing is stored.
         </p>
         {exported ? (
-          <p role="status" className="mt-2 font-mono text-sm text-[#06B6D4]">
+          <p role="status" className="mt-2 font-mono text-sm text-ok">
             {exported}
           </p>
         ) : null}
@@ -681,7 +681,7 @@ export default function ReportScam() {
           role="tablist"
           aria-label="Report sections"
           onKeyDown={onTabKeyDown}
-          className="mt-8 flex flex-wrap gap-1 border-b border-[#262626]"
+          className="mt-8 flex flex-wrap gap-1 border-b border-line"
         >
           {TABS.map((t) => {
             const active = tab === t.id
@@ -698,10 +698,10 @@ export default function ReportScam() {
                   tabRefs.current[t.id] = el
                 }}
                 onClick={() => setTab(t.id)}
-                className={`-mb-px border-b-2 px-4 py-3 font-mono text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] ${
+                className={`-mb-px border-b-2 px-4 py-3 font-mono text-sm font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] ${
                   active
-                    ? 'border-[#06B6D4] text-[#06B6D4]'
-                    : 'border-transparent text-[#A1A1AA] hover:text-[#FFFFFF]'
+                    ? 'border-ink text-ink'
+                    : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
                 {t.label}

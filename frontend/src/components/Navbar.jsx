@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ThemeToggle from './ThemeToggle'
+import SimpleModeToggle from './SimpleModeToggle'
 import Wordmark from './Wordmark'
 import Icon from './ui/Icon'
 import { useSimpleMode } from '../context/SimpleModeContext'
@@ -281,6 +282,7 @@ export default function Navbar() {
             <NavIsland toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} />
             <span aria-hidden="true" className="h-5 w-px bg-line-strong" />
             <ThemeToggle />
+            <SimpleModeToggle compact />
           </div>
         </div>
       </div>
@@ -340,7 +342,8 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+            <SimpleModeToggle compact />
             <Link
               to="/#emergency"
               onClick={() => setMobileOpen(false)}

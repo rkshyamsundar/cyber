@@ -39,12 +39,12 @@ export default function Finale() {
 
       const magnet = q('.js-magnet')[0]
       if (magnet && window.matchMedia('(pointer: fine)').matches) {
-        const xTo = gsap.quickTo(magnet, 'x', { duration: 0.5, ease: 'power3' })
-        const yTo = gsap.quickTo(magnet, 'y', { duration: 0.5, ease: 'power3' })
+        const xTo = gsap.quickTo(magnet, 'x', { duration: 0.32, ease: 'power3.out' })
+        const yTo = gsap.quickTo(magnet, 'y', { duration: 0.32, ease: 'power3.out' })
         const onMove = (e) => {
           const r = magnet.getBoundingClientRect()
-          xTo((e.clientX - (r.left + r.width / 2)) * 0.32)
-          yTo((e.clientY - (r.top + r.height / 2)) * 0.32)
+          xTo((e.clientX - (r.left + r.width / 2)) * 0.18)
+          yTo((e.clientY - (r.top + r.height / 2)) * 0.18)
         }
         const onLeave = () => {
           xTo(0)
@@ -59,14 +59,15 @@ export default function Finale() {
       }
       return undefined
     },
-    { scope, dependencies: [simpleMode] },
+    { scope, dependencies: [simpleMode], revertOnUpdate: true },
   )
 
   return (
     <section id="finale" ref={scope} data-section data-label="Start here" className="relative">
       <div className="wrap section">
-        <p className="meta">Ready when you are</p>
-        <h2 className="js-final-title h-display mt-4 max-w-[16ch]">
+        <div className="finale__rule" />
+        <p className="meta mt-8">Ready when you are</p>
+        <h2 className="js-final-title display mt-5 max-w-[15ch]">
           Put a suspicious message to the test
         </h2>
         <p className="js-final-lede lede mt-6 max-w-xl">

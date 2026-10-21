@@ -277,6 +277,10 @@
   border-color: var(--ink);
 }
 
+.learn-chip[aria-current='true'] .learn-chip__n {
+  color: color-mix(in srgb, var(--bg) 75%, var(--ink));
+}
+
 /* ---------- B · the reading column ---------- */
 
 .learn-reading {

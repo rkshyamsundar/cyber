@@ -497,7 +497,7 @@ export default function Step3Guide() {
         {/* Acknowledgement number field */}
         <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
           <p className="meta text-sm text-ink-soft">Acknowledgement number</p>
-          <h3 className="text-font-display text-lg font-medium text-ink mb-3">
+          <h3 className="font-display text-lg font-medium text-ink mb-3">
             Acknowledgement number from portal
           </h3>
           <input

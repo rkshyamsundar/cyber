@@ -1,0 +1,746 @@
+/* ============================================================
+   Story styles — the cinematic home sequence.
+   Hand-built vector art, transform/opacity only.
+   ============================================================ */
+
+/* ---------- cinematic stage ---------- */
+.cinematic {
+  position: relative;
+  background: var(--bg);
+  overflow: clip;
+}
+
+.cinematic__stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  min-height: 100svh;
+  padding-block: clamp(5rem, 12vh, 8rem);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+  .cinematic__stage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+/* the words */
+.cinematic__copy {
+  position: relative;
+  min-height: min(52svh, 26rem);
+}
+
+.beat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+}
+
+.beat__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--t-meta);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.beat__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 5.4vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin-top: var(--s-4);
+  text-wrap: balance;
+}
+
+.beat__body {
+  margin-top: var(--s-5);
+  max-width: 34ch;
+  font-size: var(--t-lede);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.beat__cta {
+  margin-top: var(--s-7);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+/* the device */
+.cinematic__device {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  perspective: 1200px;
+}
+
+.phone {
+  position: relative;
+  width: min(300px, 74vw);
+  aspect-ratio: 9 / 18.5;
+  border: 1px solid var(--line-strong);
+  border-radius: 34px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--bg-deep) 100%);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.phone__notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 34%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transform: translateX(-50%);
+}
+
+.phone__screen {
+  position: absolute;
+  inset: 0;
+  padding: 2.6rem 1.15rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.scr {
+  position: absolute;
+  inset: 0;
+  padding: 2.6rem 1.15rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  opacity: 0;
+}
+
+.scr__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.scr__card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.85rem 0.9rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.scr__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.scr__line {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.scr__mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+.scr__amount {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.scr__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+}
+
+.scr__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.scr__tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.scr__tag--safe {
+  color: var(--ok);
+}
+.scr__tag--bad {
+  color: var(--danger);
+}
+.scr__tag--warn {
+  color: var(--warn);
+}
+
+/* the drain — data chips falling out of the device */
+.drain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding-top: 3.4rem;
+  pointer-events: none;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  background: color-mix(in srgb, var(--bg-deep) 85%, transparent);
+  white-space: nowrap;
+}
+
+.chip--hot {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/* the scan sweep that turns the story */
+.scanline {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 34%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--ok) 22%, transparent)
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--ok) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* cold veil for the breach beat */
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(120% 90% at 50% 0%, transparent 30%, color-mix(in srgb, var(--danger) 40%, transparent) 100%);
+  mix-blend-mode: screen;
+}
+
+.cinematic__floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg) 88%);
+}
+
+.cinematic__cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-6);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  pointer-events: none;
+}
+
+/* ---------- the threat: full-screen moments ---------- */
+.threat {
+  position: relative;
+  overflow: clip;
+}
+
+.threat__stage {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+
+.moment {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: var(--s-5);
+  padding-block: clamp(4rem, 10vh, 7rem);
+  opacity: 0;
+}
+
+.moment__num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.moment__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.moment__body {
+  font-size: var(--t-lede);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.moment__evidence {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+  border-left: 1px solid var(--line-strong);
+  padding-left: var(--s-4);
+  max-width: 56ch;
+}
+
+.moment__row {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.moment__row dt {
+  flex: 0 0 6.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.64rem;
+  padding-top: 0.15rem;
+}
+
+.moment__row dd {
+  margin: 0;
+}
+
+.moment__row[data-hard="true"] dd {
+  color: var(--danger);
+}
+
+.threat__rail {
+  position: absolute;
+  top: 50%;
+  right: var(--s-5);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.threat__tick {
+  width: 6px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  opacity: 0.25;
+}
+
+@media (max-width: 1023px) {
+  .threat__rail {
+    display: none;
+  }
+}
+
+.moment__aside {
+  align-self: end;
+  justify-self: end;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- the path: pinned horizontal sequence ---------- */
+.path {
+  position: relative;
+  overflow: clip;
+  background: var(--bg-deep);
+}
+
+.path__stage {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-7);
+  padding-block: clamp(4rem, 9vh, 6rem);
+}
+
+.path__track {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  will-change: transform;
+}
+
+.path__panel {
+  flex: 0 0 auto;
+  width: min(46vw, 36rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (max-width: 767px) {
+  .path__panel {
+    width: min(78vw, 30rem);
+  }
+}
+
+.path__step {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.path__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+
+.path__body {
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 38ch;
+}
+
+.path__tell {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--ink-faint);
+  border-left: 1px solid var(--danger);
+  padding-left: var(--s-4);
+}
+
+/* ---------- simple mode: the story becomes a plain sequence ---------- */
+html.simple-mode .beat,
+html.simple-mode .moment {
+  position: static;
+  opacity: 1;
+}
+
+html.simple-mode .beat {
+  margin-bottom: var(--s-8);
+}
+
+html.simple-mode .cinematic__copy {
+  min-height: 0;
+}
+
+html.simple-mode .cinematic__stage {
+  min-height: 0;
+  padding-block: var(--section-y);
+}
+
+html.simple-mode .threat__stage {
+  min-height: 0;
+  padding-block: var(--section-y);
+}
+
+html.simple-mode .moment {
+  margin-bottom: var(--s-9);
+}
+
+html.simple-mode .scr {
+  position: static;
+  opacity: 1;
+}
+
+/* the horizontal walk becomes a native snap scroller */
+html.simple-mode .path__stage {
+  min-height: 0;
+  padding-block: var(--section-y);
+}
+
+html.simple-mode .path__track {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding-bottom: var(--s-4);
+}
+
+html.simple-mode .path__panel {
+  opacity: 1;
+  scroll-snap-align: start;
+  width: min(78vw, 30rem);
+}
+
+html.simple-mode .cinematic__cue,
+html.simple-mode .drain,
+html.simple-mode .scanline,
+html.simple-mode .veil,
+html.simple-mode .threat__rail {
+  display: none;
+}
+
+/* ---------- the defense: the scanner as hero feature ---------- */
+.defense__stage {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .defense__stage {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+.defense__list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.defense__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+  gap: var(--s-4) var(--s-6);
+  align-items: baseline;
+  padding-block: var(--s-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  transition: color var(--dur-ui) var(--ease-ui);
+}
+
+.defense__row:hover {
+  color: var(--ink);
+}
+
+.defense__name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.defense__name svg {
+  flex: 0 0 auto;
+  color: var(--ink-faint);
+  transition: color var(--dur-ui) var(--ease-ui);
+}
+
+.defense__row:hover .defense__name svg {
+  color: var(--ink);
+}
+
+.defense__desc {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 639px) {
+  .defense__row {
+    grid-template-columns: 1fr;
+    gap: var(--s-2);
+  }
+}
+
+/* ---------- awareness ---------- */
+.impact__grid {
+  display: grid;
+  gap: var(--s-9);
+}
+
+@media (min-width: 1024px) {
+  .impact__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-11);
+  }
+}
+
+.impact__quote {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.impact__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+
+.impact__stat-value {
+  margin: var(--s-4) 0 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.impact__stat-label {
+  margin-top: var(--s-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.impact__list {
+  border-top: 1px solid var(--line);
+}
+
+.impact__row {
+  border-bottom: 1px solid var(--line);
+}
+
+.impact__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  color: var(--ink);
+  transition: color var(--dur-ui) var(--ease-ui);
+}
+
+.impact__link:hover {
+  color: var(--ink);
+}
+
+.impact__link-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.impact__row--pattern {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  color: var(--ink);
+}
+
+.impact__index {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+
+.impact__pattern-text {
+  line-height: 1.6;
+}
+
+/* ---------- emergency ---------- */
+.emergency__steps {
+  display: grid;
+  gap: 0;
+  margin-top: var(--s-8);
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .emergency__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-8);
+  }
+}
+
+.emergency__step {
+  display: flex;
+  gap: var(--s-4);
+  padding-block: var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.emergency__num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  padding-top: 0.35rem;
+}
+
+.emergency__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.emergency__body {
+  margin-top: var(--s-2);
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 44ch;
+}
+
+/* ---------- finale ---------- */
+.finale__rule {
+  width: 4rem;
+  height: 1px;
+  background: var(--ink-faint);
+}
+
+/* the drop zone itself is a shared component — see tokens.css */
+

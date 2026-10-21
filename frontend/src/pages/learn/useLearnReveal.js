@@ -2,7 +2,13 @@ import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useSimpleMode } from '../../context/SimpleModeContext'
-import { prefersReducedMotion } from '../../hooks/useReveal'
+
+gsap.registerPlugin(ScrollTrigger)
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 /**
  * One-shot scroll reveal for the Learn page.
@@ -14,13 +20,17 @@ import { prefersReducedMotion } from '../../hooks/useReveal'
  * With no JS, in Simple Mode, or under reduced motion, every block is
  * simply visible: the hidden state is only ever set from JS.
  */
-export default function useLearnReveal(scopeRef) {
+export default function useLearnReveal(scopeRef, deps = []) {
   const { simpleMode } = useSimpleMode()
+  // The deps only exist to re-run the effect; a string key keeps the
+  // dependency array statically checkable.
+  const depKey = (deps || []).join('|')
 
   useEffect(() => {
     const scope = scopeRef.current
     if (!scope) return undefined
-    if (simpleMode || prefersReducedMotion()) return undefined
+    if (simpleMode) return undefined
+    if (prefersReducedMotion()) return undefined
 
     const els = gsap.utils.toArray('.learn-reveal', scope)
     if (!els.length) return undefined
@@ -41,5 +51,5 @@ export default function useLearnReveal(scopeRef) {
       triggers.forEach((t) => t.kill())
       gsap.set(els, { clearProps: 'opacity,transform' })
     }
-  }, [scopeRef, simpleMode])
+  }, [scopeRef, simpleMode, depKey])
 }

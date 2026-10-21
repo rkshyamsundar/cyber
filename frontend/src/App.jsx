@@ -7,6 +7,8 @@ import EmergencyButton from './components/EmergencyButton'
 import Preloader from './components/Preloader'
 import Cursor from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
+import RouteErrorBoundary from './components/RouteErrorBoundary'
+import { DESIGN_PROPS } from './config/design'
 import { useSimpleMode } from './context/SimpleModeContext'
 import { initSmoothScroll, destroySmoothScroll, resetScroll, scrollToTarget } from './lib/scroll'
 import Home from './pages/Home'
@@ -62,10 +64,14 @@ function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <div id="main" className="flex-1">
-        <Outlet />
+      <div id="main" className="flex-1" {...DESIGN_PROPS}>
+        <RouteErrorBoundary key={location.pathname}>
+          <Outlet />
+        </RouteErrorBoundary>
       </div>
-      <Footer />
+      <div {...DESIGN_PROPS}>
+        <Footer />
+      </div>
       <EmergencyButton />
       <div className="grain" aria-hidden="true" />
     </div>

@@ -3,7 +3,7 @@ import Tabs from '../components/checker/Tabs'
 import LookupPanel from '../components/appScanner/LookupPanel'
 import UploadPanel from '../components/appScanner/UploadPanel'
 import Icon from '../components/ui/Icon'
-import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot } from '../components/ui/kit'
+import { Button, PageHeader, StatusPill, Notice, EmptyState, Spot, VerdictStatement } from '../components/ui/kit'
 import { isMockMode } from '../api'
 import { scorePermissions } from '../lib/appRisk'
 import permissionsFile from '../data/permissions.json'
@@ -262,6 +262,12 @@ export default function AppScanner() {
             <h2 className="mt-4 font-display text-2xl font-semibold text-ink">
               {name.trim() ? name.trim() : 'Selected permissions'}
             </h2>
+
+            <VerdictStatement
+              verdict={result.risk}
+              score={result.score}
+              className="mt-6"
+            />
 
             {result.combo ? (
               <p

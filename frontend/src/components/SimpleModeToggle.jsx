@@ -9,7 +9,7 @@ export default function SimpleModeToggle({ compact = false }) {
       role="switch"
       aria-checked={simpleMode}
       onClick={toggle}
-      className="flex items-center gap-2.5 text-ink"
+      className="flex items-center gap-2.5 py-1 text-ink"
       title="Simple Mode: larger text and no animation"
     >
       <span className={compact ? 'text-sm font-medium' : 'text-sm font-semibold'}>Simple Mode</span>

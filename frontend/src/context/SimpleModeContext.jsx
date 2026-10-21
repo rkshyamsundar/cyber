@@ -1,12 +1,21 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
 const KEY = 'cybersafe:simple-mode'
-const Ctx = createContext(null)
 
+const DEFAULT_VALUE = { simpleMode: false, setSimpleMode: () => {}, toggle: () => {} }
+const Ctx = createContext(DEFAULT_VALUE)
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** The OS setting always wins: reduced motion can never be opted out of. */
 function initialSimpleMode() {
+  if (prefersReducedMotion()) return true
   const stored = sessionStorage.getItem(KEY)
   if (stored !== null) return stored === '1'
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return false
 }
 
 export function SimpleModeProvider({ children }) {
@@ -20,7 +29,13 @@ export function SimpleModeProvider({ children }) {
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onChange = (e) => {
-      if (e.matches) setSimpleMode(true)
+      if (e.matches) {
+        setSimpleMode(true)
+        return
+      }
+      // The OS stopped asking for less motion — fall back to the reader's own choice.
+      const stored = sessionStorage.getItem(KEY)
+      setSimpleMode(stored === '1')
     }
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)

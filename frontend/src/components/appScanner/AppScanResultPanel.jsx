@@ -1,6 +1,6 @@
 import permissionsFile from '../../data/permissions.json'
 import Icon from '../ui/Icon'
-import { Notice, Spot, StatusPill } from '../ui/kit'
+import { Notice, Spot, StatusPill, VerdictStatement } from '../ui/kit'
 
 const PERMISSION_BY_ID = new Map(
   permissionsFile.catalog.map((permission) => [permission.id, permission]),
@@ -342,6 +342,7 @@ export default function AppScanResultPanel({ result, lang = 'en' }) {
           <LookupVerdict result={result} />
         ) : (
           <>
+            <VerdictStatement verdict={result.verdict} score={result.score} className="mt-6" />
             <p className="mt-4 leading-relaxed text-ink-soft">{result.summary}</p>
             <Hi className="mt-2 block leading-relaxed text-ink-soft">
               {SUMMARY_HI[result.verdict] || SUMMARY_HI.suspicious}
