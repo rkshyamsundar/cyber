@@ -165,6 +165,29 @@ export async function checkMessage({ text, url } = {}, { signal } = {}) {
   return normalizeResult(data)
 }
 
+export async function checkMessageAI({ text } = {}, { signal } = {}) {
+  if (isMockMode()) {
+    const { mockCheck, mockWait } = await import('./lib/mock')
+    await mockWait(MOCK_DELAY, signal)
+    return normalizeResult(mockCheck({ text, url: '' }))
+  }
+
+  if (!text || !text.trim()) {
+    throw new CheckError('empty_text', 'Provide a message to check.', 422)
+  }
+  if (text.length > 2000) {
+    throw new CheckError('text_too_long', 'Message must be 2000 characters or fewer.', 422)
+  }
+
+  const data = await request('/api/check-ai', {
+    body: JSON.stringify({ text: text.trim() }),
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    timeoutMs: 60000,
+  })
+  return normalizeResult(data)
+}
+
 export async function extractScreenshot(file, { signal } = {}) {
   if (isMockMode()) {
     const { mockExtractScreenshot, mockWait } = await import('./lib/mock')
@@ -343,7 +366,7 @@ export async function lookupApp(query, { signal } = {}) {
 
   // Name lookup is live by default; the mock is kept for tests and for
   // frontend-only demos that explicitly set VITE_USE_MOCK=true.
-  const useMockLookup = import.meta.env.VITE_USE_MOCK === 'true'
+  const useMockLookup = isMockMode()
   if (useMockLookup) {
     const { mockLookupApp } = await import('./lib/appMock')
     const { mockWait } = await import('./lib/mock')
@@ -371,6 +394,21 @@ export async function getStats() {
   let res
   try {
     res = await fetch(`${BASE}/api/stats`)
+  } catch {
+    return null
+  }
+  if (!res.ok) return null
+  return res.json().catch(() => null)
+}
+
+export async function getBankHelplines() {
+  if (isMockMode()) {
+    const { getBankHelplinesMock } = await import('./lib/mock')
+    return getBankHelplinesMock()
+  }
+  let res
+  try {
+    res = await fetch(`${BASE}/api/banks/helplines`)
   } catch {
     return null
   }

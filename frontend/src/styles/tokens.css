@@ -7,9 +7,12 @@
    Components only ever reference semantic names
    (bg / ink / surface / brand / accent / status) so a theme
    switch or a band re-colours everything at once.
-   Art direction: light-first (Bone), one inverted Ink section,
-   Electric Ultramarine as the single loud accent, and Signal
-   Orange reserved for tiny moments.
+
+   Art direction: dark-primary deep ink, monochrome brand
+   (cream on ink), and exactly two verdict accents — muted
+   crimson (danger) and cool teal (safe) — with amber reserved
+   for "suspicious". Colour is earned: it marks a verdict, a
+   red flag or a key story beat, and nothing else.
    ============================================================ */
 
 @theme {
@@ -18,74 +21,135 @@
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
+/* ---- theme-independent scales (4/8 rhythm) ---- */
+:root {
+  /* spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --s-11: 160px;
+
+  /* radii */
+  --r-band: 0px;
+  --r-1: 12px; /* controls */
+  --r-2: 18px; /* cards */
+  --r-pill: 999px;
+
+  /* elevation — depth comes from tone, not blur */
+  --shadow-1: 0 1px 2px rgba(38, 30, 18, 0.05), 0 10px 30px -16px rgba(38, 30, 18, 0.18);
+  --shadow-2: 0 2px 6px rgba(38, 30, 18, 0.06), 0 22px 48px -24px rgba(38, 30, 18, 0.22);
+
+  /* motion — fast feedback vs slow cinematic */
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-film: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --dur-ui: 180ms;
+  --dur-slow: 420ms;
+
+  /* fluid type scale */
+  --t-display: clamp(3rem, 8.4vw, 6.5rem);
+  --t-h1: clamp(2.5rem, 6vw, 5rem);
+  --t-h2: clamp(2.1rem, 4.2vw, 3.5rem);
+  --t-h3: clamp(1.5rem, 2.4vw, 2rem);
+  --t-lede: clamp(1.125rem, 1.3vw, 1.375rem);
+  --t-meta: 0.75rem;
+
+  /* section rhythm */
+  --section-y: clamp(6rem, 14vw, 12rem);
+}
+
 /* ---- semantic tokens ---- */
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Bone base */
-  --bg: #f2efe9;
-  --bg-deep: #e8e4db; /* warm stone — deeper panels / footer strip */
-  --surface: #e8e4db; /* warm stone cards */
-  --surface-2: #ded9cd;
+  /* Paper base */
+  --bg: #f4f1ea;
+  --bg-deep: #eae6dd;
+  --surface: #fbf9f4;
+  --surface-2: #efeade;
 
-  /* Ink + Graphite */
-  --ink: #111114;
-  --ink-soft: #45454d;
-  --ink-faint: #5c5c64; /* muted text that still clears WCAG AA on bone */
-  --graphite: #6b6b72; /* decorative muted / hairline borders */
+  --ink: #131316;
+  --ink-soft: #4e4c48;
+  --ink-faint: #6e6b65; /* muted text that still clears WCAG AA on paper */
 
-  --line: rgba(17, 17, 20, 0.12);
-  --line-strong: rgba(17, 17, 20, 0.28);
+  --line: rgba(19, 19, 22, 0.1);
+  --line-strong: rgba(19, 19, 22, 0.26);
 
-  /* Electric Ultramarine + Signal Orange */
-  --brand: #2b3bff;
-  --brand-strong: #1d2ad8;
-  --on-brand: #f2efe9;
-  --emphasis: #2b3bff;
-  --accent-2: #ff5a1f;
+  /* monochrome brand — colour belongs to verdicts only */
+  --brand: #131316;
+  --brand-strong: #000000;
+  --on-brand: #f4f1ea;
+  --emphasis: #131316;
+  --accent-2: #8a6216;
 
-  --ok: #0f7a4e;
-  --ok-ink: #f2efe9;
-  --warn: #9a5b00;
-  --warn-ink: #f2efe9;
-  --danger: #c42b1c;
-  --danger-ink: #f2efe9;
+  --ok: #0b8f6a;
+  /* The safe accent, lit: the hero's brand signature. Dark enough for paper. */
+  --ok-lit: #07704f;
+  --warn: #8a6216;
+  --warn-ink: #f4f1ea;
+  --danger: #b2402a;
+  --danger-ink: #f4f1ea;
 
-  --focus: #2b3bff;
+  --focus: #131316;
+
+  /* the cursor's pool of light on paper */
+  --ambient-pool: #fffdf6;
+  /* the calm end of the mood ramp — warm on paper */
+  --ambient-wash: #b8925a;
 }
 
-/* Inverted palette — the dark theme, and .band-inverse */
-[data-theme="dark"] {
+/* Deep ink — the primary, art-directed theme.
+   One declaration serves four homes: the dark theme itself, any
+   art-directed inverse band (emergency / footer), and the nav and rail
+   while an inverse band passes under them. Values live here exactly once. */
+[data-theme="dark"],
+.band-inverse,
+html.is-inverted .site-nav,
+html.is-inverted .rail__dot {
   color-scheme: dark;
 
-  --bg: #0e0f1a;
-  --bg-deep: #08090f;
-  --surface: #161824;
-  --surface-2: #1c1e2c;
+  --bg: #0b0c0e;
+  --bg-deep: #060708;
+  --surface: #121315;
+  --surface-2: #18191c;
 
-  --ink: #f2efe9;
-  --ink-soft: #b9b9c6;
-  --ink-faint: #9a9aa8;
-  --graphite: #8a8a99;
+  --ink: #edeae3;
+  --ink-soft: #a5a29b;
+  --ink-faint: #8a867e; /* clears 4.5:1 on --bg */
 
-  --line: rgba(242, 239, 233, 0.14);
-  --line-strong: rgba(242, 239, 233, 0.34);
+  --line: rgba(237, 234, 227, 0.09);
+  --line-strong: rgba(237, 234, 227, 0.22);
 
-  --brand: #2b3bff;
-  --brand-strong: #4b58ff;
-  --on-brand: #f2efe9;
-  --emphasis: #8e96ff;
-  --accent-2: #ff7a45;
+  --brand: #edeae3;
+  --brand-strong: #ffffff;
+  --on-brand: #0b0c0e;
+  --emphasis: #edeae3;
+  --accent-2: #d9a94e;
 
-  --ok: #4fd69c;
-  --ok-ink: #06231a;
-  --warn: #f0b24a;
+  --ok: #3fbfa4;
+  /* The safe accent, lit: the hero's brand signature. */
+  --ok-lit: #2ee6a6;
+  --warn: #d9a94e;
   --warn-ink: #241a02;
-  --danger: #ff7a6b;
+  --danger: #e0685a;
   --danger-ink: #2a0b09;
 
-  --focus: #8e96ff;
+  --focus: #edeae3;
+
+  /* the cursor's pool of light on ink */
+  --ambient-pool: #edeae3;
+  /* the calm end of the mood ramp — on ink that is the ink itself */
+  --ambient-wash: #edeae3;
+
+  --shadow-1: 0 24px 60px -40px rgba(0, 0, 0, 0.9);
 }
 
 /* Aliases so existing utility names stay theme-aware. */
@@ -96,7 +160,6 @@
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-graphite: var(--graphite);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-brand: var(--brand);
@@ -124,6 +187,10 @@
     font-size: 17px;
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    /* a theme change eases across — it never snaps */
+    transition:
+      background-color 520ms var(--ease-ui),
+      color 520ms var(--ease-ui);
   }
 
   h1,
@@ -131,8 +198,8 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 500;
-    line-height: 1.08;
-    letter-spacing: -0.015em;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -154,26 +221,26 @@
 
 @layer components {
   .wrap {
-    max-width: 1180px;
+    max-width: 1240px;
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: var(--s-5);
   }
 
   @media (min-width: 640px) {
     .wrap {
-      padding-inline: 2rem;
+      padding-inline: var(--s-7);
     }
   }
 
   .section {
-    padding-block: clamp(3.75rem, 8vw, 7rem);
+    padding-block: var(--section-y);
   }
 
   .h-display {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.5rem, 6.4vw, 4.9rem);
-    line-height: 0.94;
+    font-size: var(--t-h1);
+    line-height: 0.96;
     letter-spacing: -0.03em;
   }
 
@@ -181,8 +248,8 @@
   .display {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2.7rem, 8.6vw, 8.5rem);
-    line-height: 0.92;
+    font-size: var(--t-display);
+    line-height: 0.93;
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
@@ -190,38 +257,40 @@
   .h-section {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+    font-size: var(--t-h2);
     line-height: 1.04;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   .h-sub {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-size: clamp(1.3rem, 2vw, 1.75rem);
     line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
   /* Oversized section index number ("01", "02" …). */
   .sec-num {
+    user-select: none;
     font-family: var(--font-mono);
     font-weight: 500;
     font-size: clamp(2.5rem, 5vw, 4.5rem);
     line-height: 0.8;
     letter-spacing: -0.03em;
-    color: var(--emphasis);
+    color: var(--ink-faint);
   }
 
   .lede {
-    font-size: clamp(1.02rem, 1.2vw, 1.15rem);
-    line-height: 1.62;
-    max-width: 62ch;
+    font-size: var(--t-lede);
+    line-height: 1.6;
+    max-width: 56ch;
     color: var(--ink-soft);
   }
 
   .meta {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--t-meta);
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -233,9 +302,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--s-2);
+    min-height: 2.75rem;
     padding: 0.75rem 1.4rem;
-    border-radius: 10px;
+    border-radius: var(--r-1);
     font-family: var(--font-body);
     font-weight: 700;
     font-size: 0.95rem;
@@ -244,14 +314,15 @@
     cursor: pointer;
     text-align: center;
     transition:
-      background-color 0.22s ease,
-      border-color 0.22s ease,
-      color 0.22s ease,
-      transform 0.22s ease;
+      background-color var(--dur-ui) var(--ease-ui),
+      border-color var(--dur-ui) var(--ease-ui),
+      color var(--dur-ui) var(--ease-ui),
+      transform var(--dur-ui) var(--ease-ui);
   }
 
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
+    transition-duration: 90ms;
   }
 
   .btn:disabled,
@@ -328,42 +399,65 @@
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-
-  .panel-flat {
-    background: var(--bg-deep);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--r-2);
+    transition:
+      border-color var(--dur-slow) var(--ease-ui),
+      background-color var(--dur-slow) var(--ease-ui),
+      box-shadow var(--dur-slow) var(--ease-ui);
   }
 
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--r-2);
     color: var(--ink);
     transition:
-      border-color 0.3s ease,
-      background-color 0.3s ease;
+      border-color var(--dur-slow) var(--ease-ui),
+      background-color var(--dur-slow) var(--ease-ui),
+      box-shadow var(--dur-slow) var(--ease-ui),
+      transform var(--dur-ui) var(--ease-ui);
   }
 
   .card:hover {
     border-color: var(--line-strong);
   }
 
-  /* legacy alias kept for the light reading panels */
-  .card-light {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+  /* ---------- APK drop zone ---------- */
+  /* Shared by the home scanner and /app-scanner. */
+  .dropzone {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-2);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    text-align: left;
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+    transition:
+      border-color var(--dur-ui) var(--ease-ui),
+      background-color var(--dur-ui) var(--ease-ui),
+      transform var(--dur-ui) var(--ease-ui);
+  }
+
+  .dropzone:hover {
+    border-color: var(--ink-faint);
+  }
+
+  .dropzone[data-dragging="true"] {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  }
+
+  .dropzone__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--ink);
   }
 
-  .card-tint {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    color: var(--ink);
+  .dropzone__hint {
+    margin-top: var(--s-3);
+    color: var(--ink-soft);
+    max-width: 44ch;
+    line-height: 1.6;
   }
 
   /* pointer-tracked spotlight, CSS only (no 3D) */
@@ -392,27 +486,16 @@
     }
   }
 
-  /* ---------- checker contrast (light text on warm stone) ---------- */
+  /* ---------- checker verdict text ---------- */
   .checker-tool .status-ok,
   .checker-tool .checker-ok-text {
-    color: #0c6a44;
+    color: var(--ok);
   }
   .checker-tool .status-warn {
-    color: #8a5100;
+    color: var(--warn);
   }
   .checker-tool .status-danger,
   .checker-tool .checker-danger-text {
-    color: #b02417;
-  }
-  [data-theme="dark"] .checker-tool .status-ok,
-  [data-theme="dark"] .checker-tool .checker-ok-text {
-    color: var(--ok);
-  }
-  [data-theme="dark"] .checker-tool .status-warn {
-    color: var(--warn);
-  }
-  [data-theme="dark"] .checker-tool .status-danger,
-  [data-theme="dark"] .checker-tool .checker-danger-text {
     color: var(--danger);
   }
 
@@ -426,7 +509,7 @@
   /* ---------- form fields ---------- */
   .field {
     width: 100%;
-    border-radius: 10px;
+    border-radius: var(--r-1);
     border: 1px solid var(--line-strong);
     background: var(--bg-deep);
     color: var(--ink);
@@ -434,6 +517,9 @@
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.5;
+    transition:
+      border-color var(--dur-ui) var(--ease-ui),
+      background-color var(--dur-ui) var(--ease-ui);
   }
 
   .field::placeholder {
@@ -457,29 +543,29 @@
     color: var(--ink);
   }
 
-  .rule {
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
-
   /* ---------- decision choices (trainer / quiz) ---------- */
   .choice {
     width: 100%;
     text-align: left;
-    border-radius: 12px;
-    border: 2px solid var(--line-strong);
+    border-radius: var(--r-1);
+    border: 1px solid var(--line-strong);
     background: var(--surface);
     color: var(--ink);
     padding: 1rem;
     font-weight: 600;
     transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      opacity 0.2s ease;
+      border-color var(--dur-ui) var(--ease-ui),
+      background-color var(--dur-ui) var(--ease-ui),
+      transform var(--dur-ui) var(--ease-ui),
+      opacity var(--dur-ui) var(--ease-ui);
   }
 
   .choice:hover:not(:disabled) {
     border-color: var(--ink);
+  }
+
+  .choice:active:not(:disabled) {
+    transform: scale(0.985);
   }
 
   .choice:disabled {
@@ -545,7 +631,7 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
     text-decoration-color: var(--line-strong);
-    transition: text-decoration-color 0.2s ease;
+    transition: text-decoration-color var(--dur-ui) var(--ease-ui);
   }
 
   .tlink:hover {
@@ -570,72 +656,51 @@
     animation: iias-shimmer 1.5s linear infinite;
   }
 
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.45rem 0.75rem;
-    border-radius: 8px;
-    font-size: 0.94rem;
-    font-weight: 600;
-    color: var(--ink-soft);
-    transition:
-      color 0.2s ease,
-      background-color 0.2s ease;
-  }
-
-  .nav-link:hover {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 8%, transparent);
-  }
-
-  .nav-link-active {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 10%, transparent);
-  }
-
-  /* ---------- notched nav island + sliding pill ----------
-     The island is a rounded surface with two inverted-radius "wing"
-     corners. A single GSAP-driven pill (.nav-pill) slides between items.
-     Colour comes from --nav-surface so light/dark both read correctly. */
-  /* Notched nav bar: one surface holding logo, tabs and actions, centred
-     in the header with inverted-radius wings flaring at both ends. */
-  .notch-bar {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    height: 2.75rem;
-    padding: 0 1rem;
-    transform: translateX(-50%);
-    background: var(--nav-surface);
-    color: var(--ink);
-    --nav-surface: var(--bg-deep);
-    border-bottom-left-radius: 24px;
-    border-bottom-right-radius: 24px;
-  }
-
-  .notch-sep {
-    width: 1px;
-    height: 1.25rem;
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-
-  .nav-island {
+  /* ---------- slide-tab nav strip ----------
+     A pill-shaped row of tabs with one solid cursor that slides between them
+     (GSAP, .nav-pill). The cursor follows the active route, then the hovered
+     tab, then slides back. */
+  .nav-tabs {
     position: relative;
     display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
   }
 
-  .nav-island .nav-link {
-    height: 2.25rem;
-    gap: 0.4rem;
-    padding: 0 0.875rem;
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 2.1rem;
+    padding: 0 0.75rem;
     border-radius: 999px;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: transparent;
+    transition: color 0.2s ease;
+  }
+
+  /* The cursor carries the highlight, so a tab never paints one itself. */
+  .nav-tab-active {
+    background: transparent;
+    color: var(--bg);
+  }
+
+  /* While the pointer is on the strip the resting tab steps back to the
+     muted colour, so the hovered tab reads as the lit one. */
+  .nav-tabs:hover .nav-tab-active {
+    color: var(--ink-soft);
+  }
+
+  .nav-tab:hover {
+    background: transparent;
+    color: var(--bg);
   }
 
   .nav-pill {
@@ -644,94 +709,253 @@
     left: 0;
     z-index: 0;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    background: var(--ink);
     pointer-events: none;
     opacity: 0;
     will-change: transform, width, height;
   }
 
-  /* Pill should not double up with the plain .nav-link-active background. */
-  .nav-island .nav-link-active {
-    background: transparent;
+  /* ---------- theme toggle: day / night sky ----------
+     A sun that slides across and becomes a moon, over a sky that runs from
+     blue to night while the clouds and stars come out. Every size is in
+     em, so --toggle-size scales the whole switch. */
+  .theme-toggle {
+    --toggle-size: 13px;
+    --container-width: 5.625em;
+    --container-height: 2.5em;
+    --container-radius: 6.25em;
+    --container-light-bg: #3d7eae;
+    --container-night-bg: #1d1f2c;
+    --circle-container-diameter: 3.375em;
+    --sun-moon-diameter: 2.125em;
+    --sun-bg: #ecca2f;
+    --moon-bg: #c4c9d1;
+    --spot-color: #959db1;
+    --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
+    --stars-color: #fff;
+    --clouds-color: #f3fdff;
+    --back-clouds-color: #aacadf;
+    --transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
+    --circle-transition: 0.3s cubic-bezier(0, -0.02, 0.35, 1.17);
+    position: relative;
+    display: inline-block;
+    font-size: var(--toggle-size);
+    line-height: 0;
   }
 
-  /* The wing sits just outside the island on the same colour, carving an
-     inverted corner so the island reads as notched into the bar. */
-  .notch-wing {
+  @media (max-width: 1279px) {
+    .theme-toggle {
+      --toggle-size: 11px;
+    }
+  }
+
+  /* The real checkbox stays in the DOM (keyboard focus, label target);
+     only its painting is hidden. */
+  .theme-toggle__checkbox {
     position: absolute;
-    top: 0;
-    width: 1rem;
-    height: 1rem;
-    color: var(--nav-surface);
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .theme-toggle__container {
+    position: relative;
+    display: block;
+    width: var(--container-width);
+    height: var(--container-height);
+    overflow: hidden;
+    border-radius: var(--container-radius);
+    background-color: var(--container-light-bg);
+    box-shadow:
+      0 -0.062em 0.062em rgba(0, 0, 0, 0.25),
+      0 0.062em 0.125em rgba(255, 255, 255, 0.94);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .theme-toggle__container::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: var(--container-radius);
+    box-shadow: 0 0.05em 0.187em rgba(0, 0, 0, 0.25) inset;
+  }
+
+  .theme-toggle__circle {
+    position: absolute;
+    left: var(--circle-container-offset);
+    top: var(--circle-container-offset);
+    display: flex;
+    width: var(--circle-container-diameter);
+    height: var(--circle-container-diameter);
+    border-radius: var(--container-radius);
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 0 0 3.375em rgba(255, 255, 255, 0.1),
+      0 0 0 0.625em rgba(255, 255, 255, 0.1),
+      0 0 0 1.25em rgba(255, 255, 255, 0.1);
     pointer-events: none;
+    transition: var(--circle-transition);
   }
 
-  .notch-wing--left {
-    right: 100%;
+  .theme-toggle__sun-moon {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: var(--sun-moon-diameter);
+    height: var(--sun-moon-diameter);
+    margin: auto;
+    overflow: hidden;
+    border-radius: var(--container-radius);
+    background-color: var(--sun-bg);
+    box-shadow:
+      0.062em 0.062em 0.062em 0 rgba(254, 255, 239, 0.61) inset,
+      0 -0.062em 0.062em 0 #a1872a inset;
+    filter:
+      drop-shadow(0.062em 0.125em 0.125em rgba(0, 0, 0, 0.25))
+      drop-shadow(0 0.062em 0.125em rgba(0, 0, 0, 0.25));
+    transition: var(--transition);
   }
 
-  .notch-wing--right {
-    left: 100%;
+  .theme-toggle__moon {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--moon-bg);
+    box-shadow:
+      0.062em 0.062em 0.062em 0 rgba(254, 255, 239, 0.61) inset,
+      0 -0.062em 0.062em 0 #969696 inset;
+    transform: translateX(100%);
+    transition: var(--transition);
+  }
+
+  .theme-toggle__spot {
+    position: absolute;
+    top: 0.75em;
+    left: 0.312em;
+    width: 0.75em;
+    height: 0.75em;
+    border-radius: var(--container-radius);
+    background-color: var(--spot-color);
+    box-shadow: 0 0.0312em 0.062em rgba(0, 0, 0, 0.25) inset;
+  }
+
+  .theme-toggle__spot:nth-of-type(2) {
+    width: 0.375em;
+    height: 0.375em;
+    top: 0.937em;
+    left: 1.375em;
+  }
+
+  .theme-toggle__spot:last-of-type(3) {
+    width: 0.25em;
+    height: 0.25em;
+    top: 0.312em;
+    left: 0.812em;
+  }
+
+  .theme-toggle__clouds {
+    position: absolute;
+    bottom: -0.625em;
+    left: 0.312em;
+    width: 1.25em;
+    height: 1.25em;
+    border-radius: var(--container-radius);
+    background-color: var(--clouds-color);
+    box-shadow:
+      0.937em 0.312em var(--clouds-color),
+      -0.312em -0.312em var(--back-clouds-color),
+      1.437em 0.375em var(--clouds-color),
+      0.5em -0.125em var(--back-clouds-color),
+      2.187em 0 var(--clouds-color),
+      1.25em -0.062em var(--back-clouds-color),
+      2.937em 0.312em var(--clouds-color),
+      2em -0.312em var(--back-clouds-color),
+      3.625em -0.062em var(--clouds-color),
+      2.625em 0 var(--back-clouds-color),
+      4.5em -0.312em var(--clouds-color),
+      3.375em -0.437em var(--back-clouds-color),
+      4.625em -1.75em 0 0.437em var(--clouds-color),
+      4em -0.625em var(--back-clouds-color),
+      4.125em -2.125em 0 0.437em var(--clouds-color);
+    transition: var(--transition);
+  }
+
+  .theme-toggle__stars {
+    position: absolute;
+    top: -100%;
+    left: 0.312em;
+    width: 2.75em;
+    height: auto;
+    color: var(--stars-color);
+    transition: var(--transition);
+  }
+
+  /* dark = night */
+  .theme-toggle__checkbox:checked + .theme-toggle__container {
+    background-color: var(--container-night-bg);
+  }
+
+  .theme-toggle__checkbox:checked + .theme-toggle__container .theme-toggle__circle {
+    left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter));
+  }
+
+  .theme-toggle__checkbox:checked + .theme-toggle__container .theme-toggle__moon {
+    transform: translate(0);
+  }
+
+  .theme-toggle__checkbox:checked + .theme-toggle__container .theme-toggle__clouds {
+    bottom: -4.062em;
+  }
+
+  .theme-toggle__checkbox:checked + .theme-toggle__container .theme-toggle__stars {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .theme-toggle__circle:hover {
+    left: calc(var(--circle-container-offset) + 0.187em);
+  }
+
+  .theme-toggle__checkbox:checked + .theme-toggle__container .theme-toggle__circle:hover {
+    left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter) - 0.187em);
+  }
+
+  .theme-toggle__checkbox:focus-visible + .theme-toggle__container {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
   }
 
   /* ---------- art-directed bands ----------
-     A band redefines the semantic tokens locally, so every child
-     utility follows the band's own contrast contract in both themes. */
+      A band redefines the semantic tokens locally, so every child
+      utility follows the band's own contrast contract in both themes.
+      The dark token set is declared once above (with [data-theme="dark"]). */
 
-  /* Warm Stone — a softer inset band inside the Bone base. */
+  /* Stone — a tonal inset band, one step off the base in either theme. */
   .band-stone {
-    background: #e8e4db;
-    color: #111114;
-    --bg: #e8e4db;
-    --bg-deep: #ded9cd;
-    --surface: #f2efe9;
-    --surface-2: #e1dcd1;
-    --ink: #111114;
-    --ink-soft: #45454d;
-    --ink-faint: #5c5c64;
-    --graphite: #6b6b72;
-    --line: rgba(17, 17, 20, 0.12);
-    --line-strong: rgba(17, 17, 20, 0.28);
-    --brand: #2b3bff;
-    --brand-strong: #1d2ad8;
-    --on-brand: #f2efe9;
-    --emphasis: #2b3bff;
-    --accent-2: #ff5a1f;
-    --ok: #0f7a4e;
-    --ok-ink: #f2efe9;
-    --warn: #9a5b00;
-    --warn-ink: #f2efe9;
-    --danger: #c42b1c;
-    --danger-ink: #f2efe9;
-    --focus: #2b3bff;
+    background: var(--bg);
+    color: var(--ink);
+    --bg: #eae6dd;
+    --bg-deep: #e0dbd0;
+    --surface: #f4f1ea;
+    --surface-2: #e6e1d5;
   }
 
-  /* Inverted Ink — the single dark, dramatic section (emergency + footer). */
+  [data-theme="dark"] .band-stone {
+    --bg: #121315;
+    --bg-deep: #0b0c0e;
+    --surface: #18191c;
+    --surface-2: #1e2024;
+  }
+
+  /* Inverted Ink — the single dramatic stage (emergency + footer). */
   .band-inverse {
-    background: #0e0f1a;
-    color: #f2efe9;
-    --bg: #0e0f1a;
-    --bg-deep: #08090f;
-    --surface: #161824;
-    --surface-2: #1c1e2c;
-    --ink: #f2efe9;
-    --ink-soft: #b9b9c6;
-    --ink-faint: #9a9aa8;
-    --graphite: #8a8a99;
-    --line: rgba(242, 239, 233, 0.14);
-    --line-strong: rgba(242, 239, 233, 0.34);
-    --brand: #2b3bff;
-    --brand-strong: #4b58ff;
-    --on-brand: #f2efe9;
-    --emphasis: #8e96ff;
-    --accent-2: #ff7a45;
-    --ok: #4fd69c;
-    --ok-ink: #06231a;
-    --warn: #f0b24a;
-    --warn-ink: #241a02;
-    --danger: #ff7a6b;
-    --danger-ink: #2a0b09;
-    --focus: #8e96ff;
+    background: var(--bg);
+    color: var(--ink);
   }
 
   /* ---------- 2D background treatments ---------- */
@@ -759,29 +983,11 @@
     opacity: 0.35;
   }
 
-  .tex-vignette {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(90% 60% at 12% 0%, color-mix(in srgb, var(--emphasis) 16%, transparent), transparent 60%),
-      radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--ok) 12%, transparent), transparent 65%);
-  }
-
   /* ============================================================
      Scroll-driven motion primitives
      Only transform / opacity / clip-path are animated. The base
      state is always visible, so nothing is trapped if JS fails.
      ============================================================ */
-
-  /* Word-split reveal: outer clips, inner span rises into view.
-     GSAP moves .word-inner; without JS the text simply shows. */
-  .line-mask {
-    display: block;
-    overflow: hidden;
-    padding-block: 0.08em;
-    margin-block: -0.08em;
-  }
 
   .word {
     display: inline-block;
@@ -793,21 +999,6 @@
 
   .word-inner {
     display: inline-block;
-  }
-
-  /* SVG progress rule that draws on scroll (stroke-dashoffset). */
-  .draw-line {
-    opacity: 0.14;
-    transition: opacity 0.4s ease;
-  }
-
-  .draw-line.is-active {
-    opacity: 0.9;
-  }
-
-  /* Oversized section number that lives behind a heading. */
-  .sec-num {
-    user-select: none;
   }
 
   /* ---------- marquee (scroll-velocity reactive) ---------- */
@@ -877,6 +1068,13 @@
       border-color 0.3s ease;
   }
 
+  /* Invisible 26px hit area around the 10px dot (WCAG 2.5.8). */
+  .rail__dot::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
   .rail__dot::after {
     content: attr(data-label);
     position: absolute;
@@ -911,18 +1109,10 @@
   }
 
   /* ---------- custom cursor (desktop, fine pointer only) ---------- */
-  /* Rendered as two standalone fixed elements (no .cursor wrapper), so the
+  /* Rendered as two standalone fixed elements (no wrapper), so the
      ring/dot carry their own pointer-events + z-index: they must never
-     intercept clicks, and must sit above the sticky nav (z-index 40). */
-  .cursor {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 90;
-    pointer-events: none;
-    mix-blend-mode: difference;
-  }
-
+     intercept clicks, and must sit above the sticky nav (z-index 40).
+     Color follows --ink: black in light theme, cream in dark theme. */
   .cursor__dot {
     position: fixed;
     top: 0;
@@ -933,7 +1123,7 @@
     height: 7px;
     margin: -3.5px 0 0 -3.5px;
     border-radius: 999px;
-    background: #f2efe9;
+    background: var(--ink);
     will-change: transform;
   }
 
@@ -947,11 +1137,7 @@
     height: 40px;
     margin: -20px 0 0 -20px;
     border-radius: 999px;
-    border: 1.5px solid #f2efe9;
-    will-change: transform;
-  }
-
-  .magnetic {
+    border: 1.5px solid var(--ink);
     will-change: transform;
   }
 
@@ -962,8 +1148,8 @@
     z-index: 100;
     display: grid;
     place-items: center;
-    background: #0e0f1a;
-    color: #f2efe9;
+    background: #060708;
+    color: #edeae3;
   }
 
   .preloader__num {
@@ -975,7 +1161,7 @@
 
   .preloader__bar {
     height: 2px;
-    background: var(--brand);
+    background: #edeae3;
     transform-origin: 0 50%;
     transform: scaleX(0);
   }
@@ -1044,44 +1230,18 @@ html.has-cursor select {
   transition:
     background-color 0.45s ease,
     color 0.45s ease,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--dur-slow) var(--ease-ui);
 }
 
 .site-nav.is-hidden {
   transform: translateY(-100%);
 }
 
-/* While an inverted band crosses the nav, remap tokens locally so every
-   child utility (text-ink, border-line, nav-link…) flips to the dark set. */
+/* While an inverted band crosses the nav, it adopts the deep-ink set
+   declared at the top of this file. */
 html.is-inverted .site-nav {
-  background: color-mix(in srgb, #0e0f1a 85%, transparent);
-  color: #f2efe9;
-  --bg: #0e0f1a;
-  --bg-deep: #08090f;
-  --surface: #161824;
-  --surface-2: #1c1e2c;
-  --ink: #f2efe9;
-  --ink-soft: #b9b9c6;
-  --ink-faint: #9a9aa8;
-  --line: rgba(242, 239, 233, 0.14);
-  --line-strong: rgba(242, 239, 233, 0.34);
-  --brand: #2b3bff;
-  --brand-strong: #4b58ff;
-  --on-brand: #f2efe9;
-  --emphasis: #8e96ff;
-}
-
-html.is-inverted .rail__dot {
-  --rail-line: rgba(242, 239, 233, 0.45);
-}
-
-html.is-inverted .rail__dot::after {
-  color: #9a9aa8;
-}
-
-html.is-inverted .rail__dot.is-active {
-  background: #8e96ff;
-  border-color: #8e96ff;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  color: var(--ink);
 }
 
 /* Lock scroll while the intro curtain is up. */
@@ -1099,13 +1259,9 @@ body.is-intro {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 
-/* Reveal-on-scroll base state; GSAP animates to visible. */
-.reveal {
-  opacity: 1;
-}
-
-.js-reveal .reveal {
-  opacity: 0;
+/* Paper gets a little more tooth than ink. */
+[data-theme='light'] .grain {
+  opacity: 0.07;
 }
 
 /* Simple Mode: larger type, no motion, no grain */
@@ -1125,10 +1281,6 @@ body.is-intro {
   scroll-behavior: auto !important;
 }
 
-.simple-mode .js-reveal .reveal {
-  opacity: 1;
-}
-
 @keyframes iias-shimmer {
   0% {
     background-position: -200% 0;
@@ -1141,16 +1293,6 @@ body.is-intro {
 @keyframes iias-scan {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes iias-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 45%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -1200,11 +1342,12 @@ body.is-intro {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 
-  .js-reveal .reveal {
-    opacity: 1 !important;
-    transform: none !important;
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: auto !important;
   }
 }
 

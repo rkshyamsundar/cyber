@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { scrollToTarget } from '../lib/scroll'
+import { useSimpleMode } from '../context/SimpleModeContext'
 
 /**
  * Persistent scroll UI:
@@ -15,9 +16,11 @@ export default function ScrollProgress() {
   const [sections, setSections] = useState([])
   const [activeId, setActiveId] = useState(null)
   const location = useLocation()
+  const { simpleMode } = useSimpleMode()
 
   // Top progress bar — one scrub, transform-only.
   useEffect(() => {
+    if (simpleMode) return undefined
     const bar = barRef.current
     if (!bar) return undefined
     const tween = gsap.to(bar, {
@@ -29,10 +32,11 @@ export default function ScrollProgress() {
       tween.scrollTrigger?.kill()
       tween.kill()
     }
-  }, [location.pathname])
+  }, [location.pathname, simpleMode])
 
   // Section rail — rescanned per route.
   useEffect(() => {
+    if (simpleMode) return undefined
     const els = Array.from(document.querySelectorAll('[data-section]'))
     setSections(els.map((el) => ({ id: el.id, label: el.dataset.label || el.id })))
 
@@ -47,18 +51,21 @@ export default function ScrollProgress() {
       }),
     )
     return () => triggers.forEach((t) => t.kill())
-  }, [location.pathname])
+  }, [location.pathname, simpleMode])
 
   // Color shift when the inverted band reaches the nav.
   useEffect(() => {
+    if (simpleMode) {
+      document.documentElement.classList.remove('is-inverted')
+      return undefined
+    }
     const inverted = gsap.utils.toArray('.band-inverse')
     if (!inverted.length) {
       document.documentElement.classList.remove('is-inverted')
       return undefined
     }
     const active = new Set()
-    const sync = () =>
-      document.documentElement.classList.toggle('is-inverted', active.size > 0)
+    const sync = () => document.documentElement.classList.toggle('is-inverted', active.size > 0)
     const triggers = inverted.map((el, i) =>
       ScrollTrigger.create({
         trigger: el,
@@ -74,9 +81,11 @@ export default function ScrollProgress() {
     return () => {
       triggers.forEach((t) => t.kill())
       active.clear()
-      sync()
+      document.documentElement.classList.remove('is-inverted')
     }
-  }, [location.pathname])
+  }, [location.pathname, simpleMode])
+
+  if (simpleMode) return null
 
   return (
     <>

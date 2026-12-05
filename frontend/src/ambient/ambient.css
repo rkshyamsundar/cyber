@@ -1,0 +1,198 @@
+/* ============================================================
+   The ambient layer — a fixed canvas behind everything.
+   Atmosphere only: it never sits between the reader and the text.
+   ============================================================ */
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+
+  /* the static ground, used until (or unless) the field takes over.
+     --ambient-tint is written by the field as the mood moves. */
+  background:
+    radial-gradient(
+      120% 78% at 50% 4%,
+      rgb(var(--ambient-tint, 237 234 227) / 11%),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 55% at 82% 74%,
+      rgb(var(--ambient-tint, 237 234 227) / 6%),
+      transparent 68%
+    ),
+    radial-gradient(125% 85% at 50% 8%, color-mix(in srgb, var(--surface) 62%, transparent), transparent 64%),
+    radial-gradient(95% 70% at 84% 82%, color-mix(in srgb, var(--ink) 5%, transparent), transparent 72%);
+}
+
+/* the field is live — the static ground steps aside.
+   On paper the ground stays: it is the paper the field is drawn on. */
+.ambient--live {
+  background: none;
+}
+
+[data-theme='light'] .ambient {
+  /* the mood's wash — warm at dusk, red at the breach, teal at the defence —
+     over warm ivory, lit from above */
+  --ambient-ground:
+    radial-gradient(
+      120% 78% at 50% 4%,
+      rgb(var(--ambient-tint, 184 146 90) / 9%),
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 55% at 82% 74%,
+      rgb(var(--ambient-tint, 184 146 90) / 6%),
+      transparent 68%
+    ),
+    radial-gradient(125% 85% at 50% 8%, #fffdf8, transparent 64%),
+    radial-gradient(95% 70% at 84% 82%, #e8e1d2, transparent 72%),
+    linear-gradient(180deg, #f7f4ed 0%, #eee9dd 100%);
+  background: var(--ambient-ground);
+}
+
+/* the paper keeps its ground under the live field */
+[data-theme='light'] .ambient--live {
+  background: var(--ambient-ground);
+}
+
+/* ---------- light mode: soft light on paper ---------- */
+
+/* Three slow pools of colour — sand, sage, blush. They drift on their own
+   and shift with the page, so the paper never reads flat. */
+.ambient__orbs {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--ambient-parallax, 0) * 1px), 0);
+  will-change: transform;
+}
+
+.ambient__orb {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ambient__orb--sand {
+  width: 64vmax;
+  height: 64vmax;
+  left: -14vmax;
+  top: -20vmax;
+  background: radial-gradient(closest-side, rgba(213, 186, 134, 0.42), rgba(213, 186, 134, 0) 72%);
+  animation: ambient-drift-sand 54s ease-in-out infinite alternate;
+}
+
+.ambient__orb--sage {
+  width: 54vmax;
+  height: 54vmax;
+  right: -12vmax;
+  top: 22vh;
+  background: radial-gradient(closest-side, rgba(170, 188, 155, 0.34), rgba(170, 188, 155, 0) 72%);
+  animation: ambient-drift-sage 71s ease-in-out infinite alternate;
+}
+
+.ambient__orb--blush {
+  width: 48vmax;
+  height: 48vmax;
+  left: 24vw;
+  bottom: -18vmax;
+  background: radial-gradient(closest-side, rgba(216, 166, 156, 0.28), rgba(216, 166, 156, 0) 72%);
+  animation: ambient-drift-blush 89s ease-in-out infinite alternate;
+}
+
+/* The dark theme keeps its own atmosphere — no paper, no orbs. */
+[data-theme='dark'] .ambient__orbs {
+  display: none;
+}
+
+@keyframes ambient-drift-sand {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 4vh, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift-sage {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(-5vw, 6vh, 0) scale(0.96);
+  }
+}
+
+@keyframes ambient-drift-blush {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  to {
+    transform: translate3d(4vw, -5vh, 0) scale(1.06);
+  }
+}
+
+.ambient canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Vignette: the edges fall away, the centre stays clean for text. */
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    128% 96% at 50% 44%,
+    transparent 40%,
+    color-mix(in srgb, var(--bg-deep) 62%, transparent) 100%
+  );
+}
+
+[data-theme='light'] .ambient::after {
+  background: radial-gradient(
+    128% 96% at 50% 44%,
+    transparent 44%,
+    color-mix(in srgb, var(--bg-deep) 78%, transparent) 100%
+  );
+}
+
+/* ---------- the words stay readable over the field ---------- */
+
+/* A soft halo of the page colour under the story copy: the field's specks
+   can never punch through a letter. */
+.cinematic__copy,
+.beat__title,
+.beat__body,
+.beat__eyebrow {
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+/* ---------- hero: the phone sits in a soft pool of light ---------- */
+
+.cinematic__device {
+  isolation: isolate;
+}
+
+.hero__glow {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ink) 11%, transparent),
+    transparent 72%
+  );
+}
+
+.phone {
+  z-index: 1;
+}

@@ -5,9 +5,9 @@ import Home from './Home'
 import ScamChecker from './ScamChecker'
 
 vi.mock('../sections/Hero', () => ({ default: () => <div>Hero</div> }))
-vi.mock('../sections/Marquee', () => ({ default: () => <div>Marquee</div> }))
-vi.mock('../sections/HowItWorks', () => ({ default: () => <div>How it works</div> }))
-vi.mock('../sections/ToolsRail', () => ({ default: () => <div>Tools</div> }))
+vi.mock('../sections/Threat', () => ({ default: () => <div>Threat</div> }))
+vi.mock('../sections/ScamPath', () => ({ default: () => <div>Scam path</div> }))
+vi.mock('../sections/Defense', () => ({ default: () => <div>Defense</div> }))
 vi.mock('../sections/Impact', () => ({ default: () => <div>Impact</div> }))
 vi.mock('../sections/Emergency', () => ({ default: () => <div>Emergency</div> }))
 vi.mock('../sections/Finale', () => ({ default: () => <div>Finale</div> }))

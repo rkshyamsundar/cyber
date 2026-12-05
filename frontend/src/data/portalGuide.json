@@ -1,0 +1,97 @@
+{
+  "baseUrl": "https://cybercrime.gov.in",
+  "button": {
+    "openPortal": "Open cybercrime.gov.in",
+    "openPortalNeedsVerification": "Verified portal URL only; new tab, rel=\"noopener noreferrer\". Do not use numbers from messages or ads.",
+    "skipGuide": "I know how, skip to the portal"
+  },
+  "scamTypes": {
+    "upi_bank_fraud": {
+      "title": "UPI / Bank fraud",
+      "category": "Financial / UPI fraud",
+      "hints": [
+        "Have your UPI transaction ID or reference ready",
+        "Know the date and time of the transaction",
+        "Note the UPI ID or phone number of the recipient"
+      ]
+    },
+    "digital_arrest": {
+      "title": "Digital arrest",
+      "category": "Digital arrest / police impersonation",
+      "hints": [
+        "Know the caller's phone number or name",
+        "Have the video call details or reference ready",
+        "Note any case or reference numbers the caller gave"
+      ]
+    },
+    "phishing_fake_link": {
+      "title": "Phishing / fake link",
+      "category": "Phishing / fake link",
+      "hints": [
+        "Have the suspicious link or URL ready",
+        "Note the domain name that was visited",
+        "Keep screenshots of the page if available"
+      ]
+    },
+    "malicious_app": {
+      "title": "Malicious app",
+      "category": "Malicious / rogue app",
+      "hints": [
+        "Know the app name or package name",
+        "Have the date you installed it",
+        "Note any permissions it requested"
+      ]
+    },
+    "investment_job_loan_scam": {
+      "title": "Investment / job / loan scam",
+      "category": "Investment / job / loan fraud",
+      "hints": [
+        "Have the offer or job ad details ready",
+        "Know the amount promised or transferred",
+        "Keep any contract or agreement documents"
+      ]
+    },
+    "other": {
+      "title": "Other",
+      "category": "Other cybercrime",
+      "hints": [
+        "Describe what happened in your own words",
+        "Have any evidence files ready (screenshots, chats, etc.)",
+        "Note the date and time of the incident"
+      ]
+    }
+  },
+  "categories": {
+    "financial_upi_fraud": "Financial / UPI fraud",
+    "digital_arrest": "Digital arrest / police impersonation",
+    "phishing": "Phishing / fake link",
+    "malicious_app": "Malicious / rogue app",
+    "investment_fraud": "Investment / job / loan fraud",
+    "other_cybercrime": "Other cybercrime"
+  },
+  "subcategories": {
+    "upi_transaction": "UPI transaction fraud",
+    "kyc_scam": "KYC / account scam",
+    "impersonation": "Impersonation (police/government/bank)",
+    "fake_link": "Fake or phishing link",
+    "malicious_download": "Malicious app download",
+    "investment_scheme": "Investment scheme",
+    "job_scam": "Job offer scam",
+    "loan_scam": "Loan scam",
+    "other": "Other"
+  },
+  "actions": {
+    "fileComplaint": "File a Complaint",
+    "acceptTerms": "Accept the terms",
+    "reportOption": "Report option for cybercrime (financial/other, not women/child)",
+    "registerLogin": "Register or log in with your mobile number",
+    "otpWarning": "The portal sends an OTP to YOUR phone. Type it only on the official site yourself. Nobody helping you should ever ask for it.",
+    "categoryChoose": "Choose the matching category and subcategory",
+    "fillDetails": "Fill incident, suspect and complainant details",
+    "copyReadyAnswers": "Use the 'copy-ready answers' panel below to copy each value",
+    "attachEvidence": "Attach your evidence; check file sizes",
+    "previewSubmit": "Preview, then submit",
+    "acknowledge": "Write down the acknowledgement number the portal gives you and save it here",
+    "comeBack": "Come back to Step 4 for your bank and police documents"
+  }
+}

@@ -160,10 +160,7 @@ export default function ScreenshotUpload({ text, setText, onCheck, loading }) {
             className="field mt-1.5"
           />
           <p id="ocr-hint" className="meta mt-1.5">
-            {text.length}/5000 characters.{' '}
-            {isMockMode()
-              ? 'The image is read on this device and is not uploaded in the demo.'
-              : 'The image is sent only for text extraction and is not stored.'}
+            {text.length}/5000 characters. The image is sent only for text extraction and is not stored.
           </p>
           <div className="mt-3">
             <Button

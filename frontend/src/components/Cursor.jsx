@@ -1,18 +1,21 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { useSimpleMode } from '../context/SimpleModeContext'
 
 const MAGNETIC = 'a, button, [data-magnetic]'
 
 /**
  * Desktop-only custom cursor with a magnetic pull on buttons/links.
  * Transform-only, one rAF loop shared with GSAP. Disabled for touch
- * devices and reduced motion (native cursor is left untouched).
+ * devices, reduced motion, and Simple Mode.
  */
 export default function Cursor() {
   const ringRef = useRef(null)
   const dotRef = useRef(null)
+  const { simpleMode } = useSimpleMode()
 
   useEffect(() => {
+    if (simpleMode) return undefined
     const fine = window.matchMedia('(pointer: fine)').matches
     const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!fine || noMotion) return undefined
@@ -71,13 +74,16 @@ export default function Cursor() {
 
     return () => {
       root.classList.remove('has-cursor')
+      resetMagnetic()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerover', onOver)
       window.removeEventListener('pointerout', onOut)
       document.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('pointerenter', onEnter)
     }
-  }, [])
+  }, [simpleMode])
+
+  if (simpleMode) return null
 
   return (
     <>

@@ -23,6 +23,15 @@ if (!window.HTMLElement.prototype.scrollIntoView) {
   window.HTMLElement.prototype.scrollIntoView = () => {}
 }
 
+// jsdom has no ResizeObserver; the nav island measures itself with one.
+if (!window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
 if (!URL.createObjectURL) {
   URL.createObjectURL = () => 'blob:preview'
 }

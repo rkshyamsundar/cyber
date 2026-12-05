@@ -53,7 +53,7 @@ exports[`Scam Checker baseline > keeps the default form and empty state unchange
       id="msg-hint"
     >
       0
-      /5000 characters. Your message is not stored.
+      /5000 characters. Your message is sent to our server for the check and is not stored.
     </p>
   </div>
   <div>

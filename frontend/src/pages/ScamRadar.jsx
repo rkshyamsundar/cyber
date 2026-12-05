@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Button, PageHeader, StatusPill, EmptyState } from '../components/ui/kit'
+import { useSimpleMode } from '../context/SimpleModeContext'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const CATEGORIES = [
   { id: 'phishing', label: 'Phishing & fake links' },
@@ -9,164 +14,27 @@ const CATEGORIES = [
   { id: 'upi', label: 'UPI & call scams' },
 ]
 
+const TAGS = ['Urgency', 'Fake authority', 'Isolation', 'Payment demand']
+
 const ENTRIES = [
-  {
-    cat: 'phishing',
-    kind: 'guidance',
-    title: 'Banks never ask for OTPs or passwords by message',
-    text: 'Official guidance: no bank, wallet or RBI communication will ever ask you to share an OTP, PIN or password. Treat any request as hostile.',
-  },
-  {
-    cat: 'phishing',
-    kind: 'demo',
-    title: '“Your KYC will lapse” SMS with a raw IP link',
-    text: 'Demonstration entry — an illustrative pattern seen in many public reports: urgent KYC wording plus a link such as http://192.168.x.x/verify.',
-  },
-  {
-    cat: 'arrest',
-    kind: 'guidance',
-    title: 'No Indian agency arrests people over video call',
-    text: 'Official guidance: police, CBI or customs do not run “digital arrest” proceedings over video calls, and no fee can be paid to close a case.',
-  },
-  {
-    cat: 'arrest',
-    kind: 'demo',
-    title: 'Caller in uniform demands a “verification deposit”',
-    text: 'Demonstration entry — a staged call script where the caller keeps you on video, forbids disconnecting, and demands a refundable deposit.',
-  },
-  {
-    cat: 'apps',
-    kind: 'guidance',
-    title: 'Accessibility access equals control',
-    text: 'Official guidance: an app with accessibility permission can read screen content and overlay taps — utility apps have no reason to need it.',
-  },
-  {
-    cat: 'apps',
-    kind: 'demo',
-    title: 'Flashlight app requesting SMS permissions',
-    text: 'Demonstration entry — a torch app asking for READ_SMS and RECEIVE_SMS, usually to steal one-time codes.',
-  },
-  {
-    cat: 'upi',
-    kind: 'guidance',
-    title: 'Collect requests are not payments',
-    text: 'Official guidance: you receive money through a collect request only if you approve it — and nobody legitimate asks you to approve one to “reverse” a payment.',
-  },
-  {
-    cat: 'upi',
-    kind: 'demo',
-    title: '“Refund pending” call asking for a UPI PIN',
-    text: 'Demonstration entry — a caller reads out a collect request and asks for your UPI PIN to cancel it.',
-  },
+  { cat: 'phishing', kind: 'guidance', title: 'Banks never ask for OTPs or passwords by message', text: 'Official guidance: no bank, wallet or RBI communication will ever ask you to share an OTP, PIN or password. Treat any request as hostile.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: '[Last reviewed date not recorded]', example: '[Example text to be added]', tags: ['Urgency'] },
+  { cat: 'phishing', kind: 'demo', title: '"Your KYC will lapse" SMS with a raw IP link', text: 'Demonstration entry � an illustrative pattern seen in many public reports: urgent KYC wording plus a link such as http://192.168.x.x/verify.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: null, example: '"Your KYC will lapse" SMS with a raw IP link such as http://192.168.x.x/verify.', tags: ['Urgency'] },
+  { cat: 'arrest', kind: 'guidance', title: 'No Indian agency arrests people over video call', text: 'Official guidance: police, CBI or customs do not run "digital arrest" proceedings over video calls, and no fee can be paid to close a case.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: '[Last reviewed date not recorded]', example: '[Example text to be added]', tags: ['Fake authority', 'Isolation'] },
+  { cat: 'arrest', kind: 'demo', title: 'Caller in uniform demands a "verification deposit"', text: 'Demonstration entry � a staged call script where the caller keeps you on video, forbids disconnecting, and demands a refundable deposit.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: null, example: 'Caller in uniform demands a "verification deposit" while keeping you on video and forbidding disconnection.', tags: ['Fake authority', 'Isolation', 'Payment demand'] },
+  { cat: 'apps', kind: 'guidance', title: 'Accessibility access equals control', text: 'Official guidance: an app with accessibility permission can read screen content and overlay taps � utility apps have no reason to need it.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: '[Last reviewed date not recorded]', example: '[Example text to be added]', tags: [] },
+  { cat: 'apps', kind: 'demo', title: 'Flashlight app requesting SMS permissions', text: 'Demonstration entry � a torch app asking for READ_SMS and RECEIVE_SMS, usually to steal one-time codes.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: null, example: 'Flashlight app requesting READ_SMS and RECEIVE_SMS permissions.', tags: [] },
+  { cat: 'upi', kind: 'guidance', title: 'Collect requests are not payments', text: 'Official guidance: you receive money through a collect request only if you approve it � and nobody legitimate asks you to approve one to "reverse" a payment.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: '[Last reviewed date not recorded]', example: '[Example text to be added]', tags: ['Payment demand'] },
+  { cat: 'upi', kind: 'demo', title: '"Refund pending" call asking for a UPI PIN', text: 'Demonstration entry � a caller reads out a collect request and asks for your UPI PIN to cancel it.', howItWorks: '[How it works - to be added from source]', redFlags: ['[Red flags - to be listed]'], whatToDo: ['[Action steps - to be added]'], source: '[Source not recorded in data]', lastReviewed: null, example: '"Refund pending" call asking for a UPI PIN to cancel a collect request.', tags: ['Payment demand'] },
 ]
 
-function Skeleton() {
-  return (
-    <div className="space-y-4" aria-hidden="true">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="card p-6">
-          <div className="skeleton h-5 w-1/3 rounded" />
-          <div className="skeleton mt-3 h-4 w-11/12 rounded" />
-          <div className="skeleton mt-2 h-4 w-2/3 rounded" />
-        </div>
-      ))}
-    </div>
-  )
-}
+function Skeleton(){return <div className="space-y-4" aria-hidden="true">{[0,1,2].map(i=><div key={i} className="card p-6"><div className="skeleton h-5 w-1/3 rounded"/><div className="skeleton mt-3 h-4 w-11/12 rounded"/><div className="skeleton mt-2 h-4 w-2/3 rounded"/></div>)}</div>}
+function FilterChip({active,onClick,children,id}){const ref=useRef(null);useEffect(()=>{if(!ref.current)return;gsap.to(ref.current,{scale:active?1.02:1,duration:0.25,ease:'power2.out'})},[active]);return <button ref={ref} type="button" id={id} onClick={onClick} aria-pressed={active} className={active?'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]':'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors border-line-strong text-ink-soft hover:border-ink hover:text-ink'}>{children}</button>}
 
-export default function ScamRadar() {
-  const [status, setStatus] = useState('loading')
-  const [filter, setFilter] = useState('all')
+function Radar({categories,activeCat,onSelectCat,reduced}){const sweepRef=useRef(null);const tweenRef=useRef(null);useEffect(()=>{if(reduced||!sweepRef.current)return;tweenRef.current=gsap.to(sweepRef.current,{rotation:360,transformOrigin:'50% 50%',duration:12,repeat:-1,ease:'none'});return()=>{tweenRef.current?.kill()}},[reduced]);const positions=[{x:50,y:15},{x:85,y:50},{x:50,y:85},{x:15,y:50}];return <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[380px]" role="group" aria-label="Scam categories radar"><svg viewBox="0 0 100 100" className="w-full h-auto" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="var(--line-strong)" strokeWidth="0.5" opacity="0.4"/><circle cx="50" cy="50" r="36" fill="none" stroke="var(--line-strong)" strokeWidth="0.4" opacity="0.35"/><circle cx="50" cy="50" r="24" fill="none" stroke="var(--line-strong)" strokeWidth="0.4" opacity="0.3"/><circle cx="50" cy="50" r="12" fill="none" stroke="var(--line-strong)" strokeWidth="0.4" opacity="0.25"/><line x1="2" y1="50" x2="98" y2="50" stroke="var(--line-strong)" strokeWidth="0.3" opacity="0.25"/><line x1="50" y1="2" x2="50" y2="98" stroke="var(--line-strong)" strokeWidth="0.3" opacity="0.25"/>{!reduced&&<g ref={sweepRef}><path d="M 50 50 L 50 2 A 48 48 0 0 1 98 50 Z" fill="url(#sweepGrad)" opacity="0.18"/></g>}<defs><linearGradient id="sweepGrad" x1="50" y1="50" x2="98" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="var(--ok)" stopOpacity="0"/><stop offset="100%" stopColor="var(--ok)" stopOpacity="0.25"/></linearGradient></defs></svg>{categories.map((cat,idx)=>{const pos=positions[idx]||{x:50,y:50};const active=activeCat===cat.id;return <button key={cat.id} type="button" onClick={()=>onSelectCat(cat.id)} aria-label={'Filter by '+cat.label} aria-pressed={active} className={'absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus)] ' + (active?'border-[var(--ok)] bg-[var(--ok)] text-[var(--bg)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--ok)_12%,transparent)]':'border-line-strong bg-[var(--surface)] text-ink-soft hover:border-ink hover:text-ink')} style={{left:pos.x+'%',top:pos.y+'%'}}><span className={'inline-block h-1.5 w-1.5 rounded-full mr-1 ' + (active?'bg-[var(--bg)]':'bg-[var(--ok)]') + (reduced?'':' animate-pulse')}/>{cat.label.split(' ')[0]}</button>})}<p className="mt-3 text-center text-xs text-ink-faint">Illustrative map, not a live feed</p></div>}
 
-  useEffect(() => {
-    const t = setTimeout(() => setStatus('ready'), 300)
-    return () => clearTimeout(t)
-  }, [])
+function DetailPanel({entry,onCheck,onPractice,onReport,categoryLabel}){if(!entry)return <div className="sticky top-24 rounded-xl border border-line bg-[var(--surface)] p-6"><EmptyState icon="radar" title="Select a pattern">Choose an entry from the list or click a blip on the radar to see details.</EmptyState></div>;return <div className="sticky top-24 rounded-xl border border-line bg-[var(--surface)] p-6 transition-all duration-300"><div className="flex flex-wrap items-center gap-3"><StatusPill tone={entry.kind==='guidance'?'ok':'warn'}>{entry.kind==='guidance'?'Official guidance':'Demonstration · Unverified'}</StatusPill><span className="meta">{categoryLabel}</span></div>{entry.kind==='guidance'&&entry.lastReviewed?<p className="mt-2 text-xs text-ink-faint">Last reviewed: {entry.lastReviewed}</p>:null}<h2 className="mt-3 font-display text-xl font-semibold text-ink">{entry.title}</h2><p className="mt-2 text-ink-soft">{entry.text}</p><div className="mt-4 space-y-3 text-sm"><div><p className="font-semibold text-ink">How it works</p><p className="mt-1 text-ink-soft">{entry.howItWorks}</p></div><div><p className="font-semibold text-ink">Red flags</p><ul className="mt-1 list-disc space-y-1 pl-5 text-ink-soft">{(entry.redFlags||[]).map((rf,i)=><li key={i}>{rf}</li>)}</ul></div><div><p className="font-semibold text-ink">What to do</p><ul className="mt-1 list-disc space-y-1 pl-5 text-ink-soft">{(entry.whatToDo||[]).map((wd,i)=><li key={i}>{wd}</li>)}</ul></div><div><p className="font-semibold text-ink">Source</p><p className="mt-1 text-ink-soft">{entry.source}</p></div></div><div className="mt-5 flex flex-wrap gap-2"><Button type="button" onClick={onCheck}>Check an example</Button><Button type="button" variant="outline" onClick={onPractice}>Practice this</Button><Button type="button" variant="outline" onClick={onReport}>Report</Button></div></div>}
 
-  const shown = filter === 'all' ? ENTRIES : ENTRIES.filter((e) => e.cat === filter)
+function BottomSheet({entry,open,onClose,onCheck,onPractice,onReport,categoryLabel}){const sheetRef=useRef(null);const startY=useRef(0);const currentY=useRef(0);const dragging=useRef(false);useEffect(()=>{if(!open)return;const handleKey=(e)=>{if(e.key==='Escape')onClose()};document.addEventListener('keydown',handleKey);const focusable=sheetRef.current?.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');const first=focusable?.[0];const last=focusable?.[focusable.length-1];function trap(e){if(e.key!=='Tab'||!focusable?.length)return;if(e.shiftKey){if(document.activeElement===first){e.preventDefault();last?.focus()}}else{if(document.activeElement===last){e.preventDefault();first?.focus()}}}document.addEventListener('keydown',trap);first?.focus();return()=>{document.removeEventListener('keydown',handleKey);document.removeEventListener('keydown',trap)}},[open,onClose]);function onTouchStart(e){dragging.current=true;startY.current=e.touches[0].clientY;currentY.current=startY.current}function onTouchMove(e){if(!dragging.current)return;currentY.current=e.touches[0].clientY;const delta=currentY.current-startY.current;if(delta>0&&sheetRef.current){sheetRef.current.style.transform='translateY('+delta+'px)'}}function onTouchEnd(){if(!dragging.current)return;dragging.current=false;const delta=currentY.current-startY.current;if(delta>80)onClose();if(sheetRef.current)sheetRef.current.style.transform='translateY(0)'}if(!open||!entry)return null;return <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true"><div className="absolute inset-0 bg-black/40" onClick={onClose}/><div ref={sheetRef} className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-auto rounded-t-2xl border border-line bg-[var(--surface)] p-6 transition-transform duration-200" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}><div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line-strong" aria-hidden="true"/><div className="flex flex-wrap items-center gap-3"><StatusPill tone={entry.kind==='guidance'?'ok':'warn'}>{entry.kind==='guidance'?'Official guidance':'Demonstration · Unverified'}</StatusPill><span className="meta">{categoryLabel}</span></div>{entry.kind==='guidance'&&entry.lastReviewed?<p className="mt-2 text-xs text-ink-faint">Last reviewed: {entry.lastReviewed}</p>:null}<h2 className="mt-3 font-display text-xl font-semibold text-ink">{entry.title}</h2><p className="mt-2 text-ink-soft">{entry.text}</p><div className="mt-4 space-y-3 text-sm"><div><p className="font-semibold text-ink">How it works</p><p className="mt-1 text-ink-soft">{entry.howItWorks}</p></div><div><p className="font-semibold text-ink">Red flags</p><ul className="mt-1 list-disc space-y-1 pl-5 text-ink-soft">{(entry.redFlags||[]).map((rf,i)=><li key={i}>{rf}</li>)}</ul></div><div><p className="font-semibold text-ink">What to do</p><ul className="mt-1 list-disc space-y-1 pl-5 text-ink-soft">{(entry.whatToDo||[]).map((wd,i)=><li key={i}>{wd}</li>)}</ul></div><div><p className="font-semibold text-ink">Source</p><p className="mt-1 text-ink-soft">{entry.source}</p></div></div><div className="mt-5 flex flex-wrap gap-2"><Button type="button" onClick={onCheck}>Check an example</Button><Button type="button" variant="outline" onClick={onPractice}>Practice this</Button><Button type="button" variant="outline" onClick={onReport}>Report</Button></div><button type="button" onClick={onClose} className="mt-3 text-sm text-ink-soft hover:text-ink">Close</button></div></div>}
 
-  return (
-    <main className="wrap section">
-      <PageHeader
-        eyebrow="Module 06 · Scam Radar"
-        title="Scam Radar"
-        lede="A small, organized view of scam categories. Entries from official guidance are labelled as such; everything else is clearly marked as demonstration material for this build."
-      />
-
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
-          All
-        </FilterChip>
-        {CATEGORIES.map((c) => (
-          <FilterChip key={c.id} active={filter === c.id} onClick={() => setFilter(c.id)}>
-            {c.label}
-          </FilterChip>
-        ))}
-      </div>
-
-      <div className="mt-7" aria-live="polite">
-        {status === 'loading' ? (
-          <Skeleton />
-        ) : shown.length === 0 ? (
-          <EmptyState icon="radar" title="No entries in this category">
-            The radar only carries what is labelled above — nothing is inferred.
-            <div className="mt-4">
-              <Button variant="outline" onClick={() => setFilter('all')}>
-                Show all entries
-              </Button>
-            </div>
-          </EmptyState>
-        ) : (
-          <ul className="space-y-4">
-            {shown.map((e) => (
-              <li
-                key={e.title}
-                className="card p-6"
-                style={
-                  e.kind === 'guidance'
-                    ? undefined
-                    : { borderColor: 'color-mix(in srgb, var(--warn) 45%, transparent)' }
-                }
-              >
-                <div className="flex flex-wrap items-center gap-3">
-                  <StatusPill tone={e.kind === 'guidance' ? 'ok' : 'warn'}>
-                    {e.kind === 'guidance' ? 'Official guidance' : 'Demonstration · unverified'}
-                  </StatusPill>
-                  <span className="meta">{CATEGORIES.find((c) => c.id === e.cat)?.label}</span>
-                </div>
-                <h2 className="mt-3 font-display text-xl font-semibold text-ink">{e.title}</h2>
-                <p className="mt-1.5 text-ink-soft">{e.text}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <p className="mt-8 text-ink-soft">
-        This build has no live community reporting feed — entries are fixed content, not live
-        threat intelligence. To check a specific message,{' '}
-        <Link to="/scam-checker" className="tlink font-semibold">
-          open the Scam Checker
-        </Link>
-        .
-      </p>
-    </main>
-  )
-}
-
-function FilterChip({ active, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-        active
-          ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
-          : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
+export default function ScamRadar(){const navigate=useNavigate();const {simpleMode}=useSimpleMode();const [status,setStatus]=useState('loading');const [filterCat,setFilterCat]=useState('all');const [filterTags,setFilterTags]=useState([]);const [search,setSearch]=useState('');const [selectedIdx,setSelectedIdx]=useState(null);const [sheetOpen,setSheetOpen]=useState(false);const listRef=useRef(null);const reduced=simpleMode;useEffect(()=>{const t=setTimeout(()=>setStatus('ready'),200);return()=>clearTimeout(t)},[]);const filtered=useMemo(()=>{let items=ENTRIES;if(filterCat!=='all')items=items.filter((e)=>e.cat===filterCat);if(filterTags.length>0)items=items.filter((e)=>(e.tags||[]).some((t)=>filterTags.includes(t)));if(search.trim()){const q=search.toLowerCase();items=items.filter((e)=>e.title.toLowerCase().includes(q)||e.text.toLowerCase().includes(q))}return items},[filterCat,filterTags,search]);const counts=useMemo(()=>({total:ENTRIES.length,official:ENTRIES.filter((e)=>e.kind==='guidance').length,demo:ENTRIES.filter((e)=>e.kind==='demo').length}),[]);const featured=useMemo(()=>ENTRIES.find((e)=>e.kind==='guidance')||null,[]);useEffect(()=>{if(status!=='ready'||reduced)return;const items=listRef.current?.querySelectorAll('.radar-item');if(!items?.length)return;gsap.fromTo(items,{opacity:0,y:16},{opacity:1,y:0,stagger:0.08,duration:0.4,ease:'power2.out',scrollTrigger:{trigger:listRef.current,start:'top 80%'}})},[status,reduced,filtered]);function toggleTag(tag){setFilterTags((prev)=>(prev.includes(tag)?prev.filter((t)=>t!==tag):[...prev,tag]));setSelectedIdx(null)}function handleSelectEntry(idx){setSelectedIdx(idx);setSheetOpen(true)}function getExampleText(entry){if(entry.example&&entry.example!=='[Example text to be added]')return entry.example;return entry.title}function handleCheck(entry){navigate('/scam-checker')}function handlePractice(entry){navigate('/digital-arrest-trainer')}function handleReport(entry){navigate('/report-scam',{state:{prefill:getExampleText(entry)}})}const selectedEntry=selectedIdx!==null?filtered[selectedIdx]:null;const selectedCatLabel=selectedEntry?CATEGORIES.find((c)=>c.id===selectedEntry.cat)?.label:'';return <main className="wrap section"><PageHeader eyebrow="Module 06 · Scam Radar" title="Scam Radar" lede="Interactive radar of scam patterns. Official guidance and demonstration entries are clearly labelled. Use filters, search, and the radar to explore patterns."/><div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]"><div><Radar categories={CATEGORIES} activeCat={filterCat} onSelectCat={(id)=>{setFilterCat((prev)=>(prev===id?'all':id));setSelectedIdx(null)}} reduced={reduced}/></div><div className="flex flex-col justify-center gap-4"><div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category"><FilterChip id="radar-chip-all" active={filterCat==='all'} onClick={()=>setFilterCat('all')}>All ({counts.total})</FilterChip>{CATEGORIES.map((c)=><FilterChip key={c.id} active={filterCat===c.id} onClick={()=>setFilterCat(c.id)}>{c.label}</FilterChip>)}</div><div className="flex flex-wrap gap-2" role="group" aria-label="Filter by pattern tag">{TAGS.map((tag)=><FilterChip key={tag} active={filterTags.includes(tag)} onClick={()=>toggleTag(tag)}>{tag}</FilterChip>)}</div><div className="flex flex-wrap items-center gap-2"><input type="search" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search by title or description" aria-label="Search patterns" className="min-h-11 flex-1 rounded-lg border border-line-strong bg-[var(--bg-deep)] px-3 text-sm text-ink"/>{search?<button type="button" onClick={()=>setSearch('')} className="tlink text-sm">Clear</button>:null}</div><p className="text-xs text-ink-faint">Showing {filtered.length} of {counts.total} entries · {counts.official} Official guidance · {counts.demo} Demonstration · Unverified</p></div></div>{featured&&filterCat==='all'&&filterTags.length===0&&!search.trim()?<div className="mt-8 rounded-xl border border-line bg-[var(--surface)] p-6"><div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-[var(--ok)] px-2.5 py-0.5 text-xs font-semibold text-[var(--bg)]">Featured pattern</span><StatusPill tone="ok">Official guidance</StatusPill><span className="meta">{CATEGORIES.find((c)=>c.id===featured.cat)?.label}</span></div><h2 className="mt-3 font-display text-xl font-semibold text-ink">{featured.title}</h2><p className="mt-2 text-ink-soft">{featured.text}</p><div className="mt-4 flex flex-wrap gap-2"><Button type="button" onClick={()=>handleCheck(featured)}>Check an example</Button><Button type="button" variant="outline" onClick={()=>handlePractice(featured)}>Practice this</Button><Button type="button" variant="outline" onClick={()=>handleReport(featured)}>Report</Button></div></div>:null}<div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px]"><div><div className="mt-2" aria-live="polite">{status==='loading'?<Skeleton/>:filtered.length===0?<EmptyState icon="radar" title="No entries match">Try adjusting filters or clearing the search.<div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" onClick={()=>{setFilterCat('all');setFilterTags([]);setSearch('')}}>Show all entries</Button></div></EmptyState>:<ul ref={listRef} className="space-y-4">{filtered.map((e,idx)=>{const catLabel=CATEGORIES.find((c)=>c.id===e.cat)?.label;const isSelected=selectedEntry===e;const gidx=filtered.indexOf(e);return <li key={e.title+'-'+idx} className={'radar-item card p-6 cursor-pointer transition-all duration-300 ' + (e.kind==='guidance'?'border-l-4 border-l-[var(--ok)]':'border-l-4 border-l-[var(--warn)] border-dashed') + ' ' + (isSelected?'ring-2 ring-[var(--ok)]':'hover:shadow-[var(--shadow-1)]')} onClick={()=>handleSelectEntry(gidx)} tabIndex={0} role="button" aria-pressed={isSelected} onKeyDown={(ev)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();handleSelectEntry(gidx)}}} style={e.kind==='demo'?{background:'color-mix(in srgb, var(--warn) 4%, var(--surface))'}:undefined}><div className="flex flex-wrap items-center gap-3"><StatusPill tone={e.kind==='guidance'?'ok':'warn'}>{e.kind==='guidance'?'Official guidance':'Demonstration · Unverified'}</StatusPill><span className="meta">{catLabel}</span>{(e.tags||[]).map((tag)=><span key={tag} className="rounded-full border border-line px-2 py-0.5 text-xs text-ink-soft">{tag}</span>)}</div>{e.kind==='guidance'&&e.lastReviewed?<p className="mt-2 text-xs text-ink-faint">Last reviewed: {e.lastReviewed}</p>:null}<h2 className="mt-3 font-display text-xl font-semibold text-ink">{e.title}</h2><p className="mt-1.5 text-ink-soft">{e.text}</p><div className="mt-4 flex flex-wrap gap-2"><Button type="button" onClick={(ev)=>{ev.stopPropagation();handleCheck(e)}}>Check an example</Button><Button type="button" variant="outline" onClick={(ev)=>{ev.stopPropagation();handlePractice(e)}}>Practice this</Button><Button type="button" variant="outline" onClick={(ev)=>{ev.stopPropagation();handleReport(e)}}>Report</Button></div></li>})}</ul>}</div></div><div className="hidden lg:block"><DetailPanel entry={selectedEntry} categoryLabel={selectedCatLabel} onCheck={()=>selectedEntry&&handleCheck(selectedEntry)} onPractice={()=>selectedEntry&&handlePractice(selectedEntry)} onReport={()=>selectedEntry&&handleReport(selectedEntry)}/></div></div><BottomSheet entry={selectedEntry} open={sheetOpen} onClose={()=>setSheetOpen(false)} categoryLabel={selectedCatLabel} onCheck={()=>{if(selectedEntry)handleCheck(selectedEntry);setSheetOpen(false)}} onPractice={()=>{if(selectedEntry)handlePractice(selectedEntry);setSheetOpen(false)}} onReport={()=>{if(selectedEntry)handleReport(selectedEntry);setSheetOpen(false)}}/><p className="mt-8 text-ink-soft">This build has no live community reporting feed — entries are fixed content, not live threat intelligence. Report uses navigation to Report a Scam. <Link to="/scam-checker" className="tlink font-semibold">open the Scam Checker</Link>.</p><p className="mt-4 text-xs text-ink-faint">Prefill: Report a Scam accepts prefill via navigation state. ScamCheckerTool does not accept p
+refill from navigation state/props; links go without prefill. Trainer does not accept prefill. Placeholders used for missing fields.</p></main>}

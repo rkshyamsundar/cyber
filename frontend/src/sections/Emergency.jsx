@@ -55,7 +55,7 @@ export default function Emergency() {
 
       return () => mm.revert()
     },
-    { scope, dependencies: [simpleMode] },
+    { scope, dependencies: [simpleMode], revertOnUpdate: true },
   )
 
   return (
@@ -75,12 +75,14 @@ export default function Emergency() {
             <p className="lede mt-4">You are not in trouble. Do these four things, in this order.</p>
           </div>
 
-          <ol className="js-emg-cards mt-10 grid gap-5 sm:grid-cols-2">
+          <ol className="js-emg-cards emergency__steps">
             {EMERGENCY_STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-2xl border border-line bg-surface p-6">
-                <span className="meta">Step {i + 1}</span>
-                <h3 className="mt-1.5 font-display text-xl font-semibold text-ink">{s.title}</h3>
-                <p className="mt-2 text-ink-soft">{s.body}</p>
+              <li key={s.title} className="emergency__step">
+                <span className="emergency__num">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="emergency__title">{s.title}</h3>
+                  <p className="emergency__body">{s.body}</p>
+                </div>
               </li>
             ))}
           </ol>

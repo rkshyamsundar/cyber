@@ -57,6 +57,8 @@ None.
 - Checker history is in-memory only and clears on refresh; no message bodies are stored.
 - Hindi translation covers verdict, type, reasons, advice, actions and link flags; surrounding UI stays English.
 - `demo.md` script still says "shield in 3D" — sculpture is now a glass ribbon; update when demo video is re-recorded.
+- Bank helpline data is a placeholder; `helpline_247` is `null` for all entries until the backend dataset is connected. Search UI is built on the placeholder; real data drops in via `GET /api/banks/helplines` with no frontend code changes.
+- Step 3 ("File on the government portal") now shows a step-by-step guide before the "Open portal" button; scam-type picker tailors hints; portal wording is in `src/data/portalGuide.json`; "verified on <date>" and source link shown only when data fields exist.
 
 ## Fallbacks
 - No 3D / weak device / reduced motion → Simple Mode (auto-on, toggle persists in sessionStorage `cybersafe:simple-mode`)

@@ -3,12 +3,13 @@ import { EXAMPLES } from '../lib/checker'
 import { getFlags } from '../lib/flags'
 import { limitText, normalizePastedText } from '../lib/urls'
 import useScamCheck from '../hooks/useScamCheck'
+import { isMockMode } from '../api'
 import Tabs from './checker/Tabs'
 import ScreenshotUpload from './checker/ScreenshotUpload'
 import QrTab from './checker/QrTab'
 import HistoryStrip from './checker/HistoryStrip'
 import ResultPanel from './checker/ResultPanel'
-import { Button, LoadingBlock, ErrorNote, EmptyState } from './ui/kit'
+import { Button, LoadingBlock, ErrorNote, EmptyState, Badge } from './ui/kit'
 
 const timestamp = () => Date.now()
 
@@ -45,6 +46,8 @@ export default function ScamCheckerTool({
   const [history, setHistory] = useState([])
   const historyId = useRef(0)
   const textRef = useRef(null)
+
+  const mockMode = isMockMode()
 
   function handleRecordResult(body) {
     if (!body || !flags.history) return
@@ -132,6 +135,11 @@ export default function ScamCheckerTool({
                 </select>
               </label>
             ) : null}
+            {mockMode && (
+              <Badge tone="warning" className="font-mono text-[0.65rem]">
+                Demo mode: results are sample data
+              </Badge>
+            )}
           </div>
 
           <div
@@ -178,7 +186,7 @@ export default function ScamCheckerTool({
                       className="field mt-1.5"
                     />
                     <p id="msg-hint" className="meta mt-1.5">
-                      {text.length}/5000 characters. Your message is not stored.
+                      {text.length}/5000 characters. Your message is sent to our server for the check and is not stored.
                     </p>
                     {limitHit ? (
                       <p

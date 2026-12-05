@@ -77,6 +77,41 @@ export function StatusPill({ tone = 'neutral', children, className = '' }) {
   )
 }
 
+const VERDICT_STATEMENT = {
+  dangerous: { text: 'Do not install this.', hi: 'इसे इंस्टॉल न करें।', tone: 'danger' },
+  High: { text: 'Do not install this.', hi: 'इसे इंस्टॉल न करें।', tone: 'danger' },
+  suspicious: { text: 'Do not install this yet.', hi: 'अभी इंस्टॉल न करें।', tone: 'warn' },
+  Medium: { text: 'Do not install this yet.', hi: 'अभी इंस्टॉल न करें।', tone: 'warn' },
+  safe: { text: 'Nothing obvious found.', hi: 'कोई स्पष्ट खतरा नहीं मिला।', tone: 'ok' },
+  Low: { text: 'Nothing obvious found.', hi: 'कोई स्पष्ट खतरा नहीं मिला।', tone: 'ok' },
+}
+
+const TONE_COLOR = { danger: 'var(--danger)', warn: 'var(--warn)', ok: 'var(--ok)' }
+
+/**
+ * The verdict as a sentence, not a badge: what the reader should do next,
+ * in the same voice as the rest of the site.
+ */
+export function VerdictStatement({ verdict, score, className = '' }) {
+  const v = VERDICT_STATEMENT[verdict] || VERDICT_STATEMENT.suspicious
+  const accent = TONE_COLOR[v.tone]
+  return (
+    <div className={className}>
+      <p className="h-section" style={{ color: accent }}>
+        {v.text}
+      </p>
+      <p className="mt-2 text-sm text-ink-soft">
+        <span lang="hi">{v.hi}</span>
+      </p>
+      <p className="mt-4 flex items-baseline gap-2 border-t border-line pt-3 font-mono text-3xl" style={{ color: accent }}>
+        {score}
+        <span className="text-base text-ink-faint">/100</span>
+        <span className="meta ml-1">risk score</span>
+      </p>
+    </div>
+  )
+}
+
 const NOTICE_TONE = {
   info: { border: 'var(--line-strong)', accent: 'var(--ink)', icon: 'info' },
   warning: { border: 'var(--warn)', accent: 'var(--warn)', icon: 'alert' },
@@ -142,6 +177,21 @@ export function ErrorNote({ title = 'Something went wrong', children, className 
       </p>
       <p className="mt-2 text-sm text-ink-soft">{children}</p>
     </div>
+  )
+}
+
+const BADGE_TONE = {
+  warning: 'bg-[color-mix(in_srgb,var(--warn)_18%,transparent)] text-[var(--warn)] border-[var(--warn)]',
+  danger: 'bg-[color-mix(in_srgb,var(--danger)_18%,transparent)] text-[var(--danger)] border-[var(--danger)]',
+  info: 'bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] text-ink border-line-strong',
+  ok: 'bg-[color-mix(in_srgb,var(--ok)_18%,transparent)] text-[var(--ok)] border-[var(--ok)]',
+}
+
+export function Badge({ tone = 'info', children, className = '' }) {
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs ${BADGE_TONE[tone]} ${className}`}>
+      {children}
+    </span>
   )
 }
 

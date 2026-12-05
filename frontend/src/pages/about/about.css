@@ -1,0 +1,443 @@
+/* ============================================================
+   About page — page-scoped styles.
+   Loaded only by pages/About.jsx. Every rule is nested under
+   .about-page, so no other route can be affected.
+   ============================================================ */
+
+.about-page {
+  /* Local accent ramp, derived from the shared tokens so the About
+     page still reads as IsItAScam? in both themes. */
+  --about-hair: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+/* ---------- shared bits ---------- */
+
+.about-section {
+  position: relative;
+}
+
+/* Tighter rhythm than the site default, and a hairline between bands.
+   Scoped to this page, so global .section padding is untouched. */
+.about-page .about-band {
+  padding-block: clamp(2.1rem, 4.2vw, 3.3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.about-page .about-band:last-child {
+  border-bottom: 0;
+}
+
+.about-page .band-inverse .about-band {
+  border-bottom: 0;
+}
+
+.about-h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+
+.about-h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.about-col {
+  max-width: 62ch;
+}
+
+.about-lede {
+  font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+  line-height: 1.58;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.about-body {
+  color: var(--ink-soft);
+  line-height: 1.62;
+  max-width: 62ch;
+}
+
+/* ---------- 1 · quick facts ---------- */
+
+.about-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.about-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.about-fact + .about-fact::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--emphasis);
+  flex-shrink: 0;
+}
+
+/* ---------- 3 · the seven tools ---------- */
+
+.about-tools {
+  display: grid;
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 680px) {
+  .about-tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .about-tools {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.about-tool {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.85rem 1rem 0.95rem;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.about-tool:hover,
+.about-tool:focus-within {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.about-tool--wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 680px) {
+  .about-tool--wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .about-tool--wide .about-tool__top {
+    grid-column: 1;
+  }
+
+  .about-tool--wide .about-tool__body,
+  .about-tool--wide .about-tool__note,
+  .about-tool--wide .about-tool__go {
+    grid-column: 2;
+  }
+}
+
+.about-tool__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.about-tool__icon {
+  color: var(--emphasis);
+  flex-shrink: 0;
+}
+
+.about-tool__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: var(--ink);
+  margin: 0;
+}
+
+.about-tool__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.about-tool__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-tool__body {
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.about-tool__note {
+  margin-top: 0.35rem;
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.about-tool__go {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--emphasis);
+}
+
+/* ---------- 4 · limits ---------- */
+
+.about-limits {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--warn);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--warn) 7%, var(--surface));
+  padding: 1rem 1.1rem;
+}
+
+.about-limit {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.about-limit__mark {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--warn);
+}
+
+/* ---------- 5 · privacy + shared rows ---------- */
+
+.about-rows {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  padding: 0;
+}
+
+.about-row {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.about-row__mark {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--ok);
+}
+
+.about-row__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.about-row__body {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+
+.about-gap {
+  max-width: 68ch;
+  border-left: 2px solid var(--line-strong);
+  padding-left: 0.9rem;
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* ---------- 6 · sources ---------- */
+
+.about-sources {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  padding: 0;
+}
+
+.about-source {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+}
+
+.about-source__body {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  max-width: 68ch;
+}
+
+.about-notice {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.85rem 1rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* ---------- 7 · emergency strip ---------- */
+
+.about-emergency {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 760px) {
+  .about-emergency {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+.about-emergency__item {
+  border-top: 2px solid var(--emphasis);
+  padding-top: 0.7rem;
+}
+
+.about-emergency__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+a.about-emergency__link:hover {
+  border-bottom-color: currentColor;
+}
+
+.about-emergency__link--static {
+  color: var(--ink-soft);
+}
+
+.about-emergency__body {
+  margin-top: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  max-width: 34ch;
+}
+
+/* ---------- 8 · contact ---------- */
+
+.about-todo {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--warn);
+  border: 1px dashed color-mix(in srgb, var(--warn) 60%, transparent);
+  border-radius: 6px;
+  padding: 0.05rem 0.4rem;
+}
+
+.about-contact {
+  display: grid;
+  gap: 0.9rem;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 760px) {
+  .about-contact {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+  }
+}
+
+.about-contact__item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 0.85rem 1rem 0.95rem;
+}
+
+.about-contact__link {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--emphasis);
+}
+
+.about-trust {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--ok);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+  padding: 0.95rem 1.1rem;
+}
+
+.about-trust__mark {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  color: var(--ok);
+}
+
+.about-trust__text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-tool {
+    transition: none;
+  }
+}

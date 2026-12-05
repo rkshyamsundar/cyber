@@ -1,0 +1,98 @@
+[
+  {
+    "id": "state-bank-of-india",
+    "name": "State Bank of India",
+    "aliases": ["SBI"],
+    "category": "public",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "hdfc-bank",
+    "name": "HDFC Bank",
+    "aliases": ["HDFC"],
+    "category": "private",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "icici-bank",
+    "name": "ICICI Bank",
+    "aliases": ["ICICI"],
+    "category": "private",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "axis-bank",
+    "name": "Axis Bank",
+    "aliases": ["Axis"],
+    "category": "private",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "punjab-national-bank",
+    "name": "Punjab National Bank",
+    "aliases": ["PNB"],
+    "category": "public",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "bank-of-baroda",
+    "name": "Bank of Baroda",
+    "aliases": ["BoB"],
+    "category": "public",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "canara-bank",
+    "name": "Canara Bank",
+    "aliases": ["Canara"],
+    "category": "public",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  },
+  {
+    "id": "kotak-mahindra-bank",
+    "name": "Kotak Mahindra Bank",
+    "aliases": ["Kotak"],
+    "category": "private",
+    "helpline_247": null,
+    "alt_numbers": [],
+    "fraud_email": null,
+    "source_url": null,
+    "last_verified": null,
+    "needs_verification": true
+  }
+]

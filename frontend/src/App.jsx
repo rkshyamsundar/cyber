@@ -7,6 +7,9 @@ import EmergencyButton from './components/EmergencyButton'
 import Preloader from './components/Preloader'
 import Cursor from './components/Cursor'
 import ScrollProgress from './components/ScrollProgress'
+import RouteErrorBoundary from './components/RouteErrorBoundary'
+import AmbientField from './ambient/AmbientField'
+import { DESIGN_PROPS } from './config/design'
 import { useSimpleMode } from './context/SimpleModeContext'
 import { initSmoothScroll, destroySmoothScroll, resetScroll, scrollToTarget } from './lib/scroll'
 import Home from './pages/Home'
@@ -18,6 +21,7 @@ import ReportScam from './pages/ReportScam'
 import ScamRadar from './pages/ScamRadar'
 import Learn from './pages/Learn'
 import About from './pages/About'
+import Step3Guide from './pages/Step3Guide'
 
 function Layout() {
   const location = useLocation()
@@ -51,6 +55,7 @@ function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <AmbientField />
       <Preloader />
       <Cursor />
       <ScrollProgress />
@@ -61,10 +66,14 @@ function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <div id="main" className="flex-1">
-        <Outlet />
+      <div id="main" className="flex-1" {...DESIGN_PROPS}>
+        <RouteErrorBoundary key={location.pathname}>
+          <Outlet />
+        </RouteErrorBoundary>
       </div>
-      <Footer />
+      <div {...DESIGN_PROPS}>
+        <Footer />
+      </div>
       <EmergencyButton />
       <div className="grain" aria-hidden="true" />
     </div>
@@ -102,6 +111,7 @@ export default function App() {
         <Route path="/pause-protect" element={<PauseProtect />} />
         <Route path="/report-scam" element={<ReportScam />} />
         <Route path="/report-help" element={<ReportScam />} />
+        <Route path="/step3" element={<Step3Guide />} />
         <Route path="/scam-radar" element={<ScamRadar />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/about" element={<About />} />

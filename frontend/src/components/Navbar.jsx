@@ -2,11 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import SimpleModeToggle from './SimpleModeToggle'
 import ThemeToggle from './ThemeToggle'
+import SimpleModeToggle from './SimpleModeToggle'
 import Wordmark from './Wordmark'
 import Icon from './ui/Icon'
-import { Button } from './ui/kit'
 import { useSimpleMode } from '../context/SimpleModeContext'
 
 const GROUPS = [
@@ -23,70 +22,31 @@ const GROUPS = [
     links: [
       { to: '/pause-protect', label: 'Pause & Protect', desc: 'A calm 60-second pause' },
       { to: '/report-scam', label: 'Report a Scam', desc: 'Build a ready-to-share report' },
-      { to: '/scam-radar', label: 'Scam Radar', desc: 'Patterns and official guidance' },
-    ],
-  },
-  {
-    label: 'Learn',
-    links: [
-      { to: '/learn', label: 'Awareness Hub', desc: 'Guides and a quick quiz' },
-      { to: '/about', label: 'About IsItAScam?', desc: 'What is real, what is not' },
     ],
   },
 ]
 
-/* ---------- notch wings ----------
-   Inverted-radius corners that "notch" the nav island into its bar.
-   Filled with the island's own surface colour via currentColor, so they
-   follow light/dark themes with no extra tokens. */
-
-function NotchLeftWing({ className = '' }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      shapeRendering="geometricPrecision"
-      className={`notch-wing notch-wing--left ${className}`}
-    >
-      <path d="M 0 0 C 11.046 0 20 8.954 20 20 H 21 V -1 H 0 Z" fill="currentColor" />
-    </svg>
-  )
-}
-
-function NotchRightWing({ className = '' }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      shapeRendering="geometricPrecision"
-      className={`notch-wing notch-wing--right ${className}`}
-    >
-      <path d="M 20 0 C 8.954 0 0 8.954 0 20 H -1 V -1 H 20 Z" fill="currentColor" />
-    </svg>
-  )
-}
-
-/* Corner wings sit under the left/right edges and flare the notch outward. */
+/* Top-level destinations, shown in the nav strip and in the mobile menu.
+   Kept separate from GROUPS so the Tools dropdown can stay focused. */
+const TOP_NAV = [
+  { to: '/scam-radar', label: 'Scam Radar' },
+  { to: '/learn', label: 'Learn' },
+  { to: '/about', label: 'About' },
+]
 
 function navClass({ isActive }) {
-  return isActive ? 'nav-link nav-link-active' : 'nav-link'
+  return isActive ? 'nav-tab nav-tab-active' : 'nav-tab'
 }
 
 /**
- * Desktop nav island: every item (Tools, Scam Radar, Learn) sits centered
- * in a notched surface, and a single pill slides between them with a
- * spring-like ease — mirroring the reference `layoutId` pill. The pill
- * follows the active route, then the hovered item, then back.
+ * Desktop nav strip: a pill-shaped row of tabs with one solid cursor that
+ * slides between them (GSAP). The cursor follows the active route, then the
+ * hovered tab, then slides back.
  */
 function NavIsland({ toolsOpen, setToolsOpen }) {
   const navRef = useRef(null)
   const pillRef = useRef(null)
+  const triggerRef = useRef(null)
   const { simpleMode } = useSimpleMode()
   const location = useLocation()
 
@@ -94,6 +54,7 @@ function NavIsland({ toolsOpen, setToolsOpen }) {
     if (toolsOpen) return 'tools'
     if (location.pathname.startsWith('/scam-radar')) return '/scam-radar'
     if (location.pathname.startsWith('/learn')) return '/learn'
+    if (location.pathname.startsWith('/about')) return '/about'
     return null
   }, [toolsOpen, location.pathname])
 
@@ -151,56 +112,15 @@ function NavIsland({ toolsOpen, setToolsOpen }) {
     }
   }, [move])
 
-  return (
-    <nav
-      ref={navRef}
-      aria-label="Main"
-      className="nav-island items-center"
-      onPointerLeave={() => setHoverKey(null)}
-    >
-      <span ref={pillRef} className="nav-pill" aria-hidden="true" />
-
-      <div className="relative z-10 flex items-center gap-1">
-        <ToolsMenu
-          open={toolsOpen}
-          setOpen={setToolsOpen}
-          dataNavKey="tools"
-          onEnter={() => setHoverKey('tools')}
-          onLeave={() => setHoverKey(null)}
-        />
-        <NavLink
-          to="/scam-radar"
-          className={navClass}
-          data-nav-key="/scam-radar"
-          onPointerEnter={() => setHoverKey('/scam-radar')}
-        >
-          Scam Radar
-        </NavLink>
-        <NavLink
-          to="/learn"
-          className={navClass}
-          data-nav-key="/learn"
-          onPointerEnter={() => setHoverKey('/learn')}
-        >
-          Learn
-        </NavLink>
-      </div>
-    </nav>
-  )
-}
-
-function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
-  const ref = useRef(null)
-  const triggerRef = useRef(null)
-
+  // Close the Tools panel on an outside click or on Escape.
   useEffect(() => {
-    if (!open) return undefined
+    if (!toolsOpen) return undefined
     function onDocPointer(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+      if (navRef.current && !navRef.current.contains(e.target)) setToolsOpen(false)
     }
     function onKey(e) {
       if (e.key === 'Escape') {
-        setOpen(false)
+        setToolsOpen(false)
         triggerRef.current?.focus()
       }
     }
@@ -210,31 +130,53 @@ function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
       document.removeEventListener('pointerdown', onDocPointer)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open, setOpen])
+  }, [toolsOpen, setToolsOpen])
 
   return (
-    <div ref={ref} className="relative" onPointerEnter={onEnter} onPointerLeave={onLeave}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls="tools-panel"
-        onClick={() => setOpen(!open)}
-        data-nav-key={dataNavKey}
-        className={`nav-link ${open ? 'nav-link-active' : ''}`}
-      >
-        Tools
-        <Icon
-          name="chevronDown"
-          size={14}
-          className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
+    <nav
+      ref={navRef}
+      aria-label="Main"
+      className="nav-tabs"
+      onPointerLeave={() => setHoverKey(null)}
+    >
+      <span ref={pillRef} className="nav-pill" aria-hidden="true" />
 
-      {open ? (
+      <div className="relative z-10 flex items-center">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-expanded={toolsOpen}
+          aria-controls="tools-panel"
+          onClick={() => setToolsOpen(!toolsOpen)}
+          data-nav-key="tools"
+          onPointerEnter={() => setHoverKey('tools')}
+          className={`nav-tab ${toolsOpen ? 'nav-tab-active' : ''}`}
+        >
+          Tools
+          <Icon
+            name="chevronDown"
+            size={13}
+            className={`transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        {TOP_NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={navClass}
+            data-nav-key={item.to}
+            onPointerEnter={() => setHoverKey(item.to)}
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </div>
+
+      {toolsOpen ? (
         <div
           id="tools-panel"
-          className="absolute left-0 top-full z-50 mt-3 w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-line-strong bg-[var(--bg)] p-5 shadow-2xl"
+          className="absolute left-1/2 top-full z-50 mt-3 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-line-strong bg-[var(--bg)] p-5 shadow-2xl"
         >
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
             {GROUPS.map((group) => (
@@ -245,7 +187,7 @@ function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
                     <li key={link.to}>
                       <NavLink
                         to={link.to}
-                        onClick={() => setOpen(false)}
+                        onClick={() => setToolsOpen(false)}
                         className={({ isActive }) =>
                           `block rounded-lg px-2 py-1.5 transition-colors ${
                             isActive
@@ -263,19 +205,12 @@ function ToolsMenu({ open, setOpen, dataNavKey, onEnter, onLeave }) {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-            <p className="text-xs text-ink-soft">All seven safety modules, grouped by what you need.</p>
-            <Link
-              to="/scam-checker"
-              onClick={() => setOpen(false)}
-              className="tlink-accent text-sm"
-            >
-              Check a scam
-            </Link>
-          </div>
+          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-soft">
+            Five safety modules, grouped by what you need.
+          </p>
         </div>
       ) : null}
-    </div>
+    </nav>
   )
 }
 
@@ -340,25 +275,14 @@ export default function Navbar() {
       </div>
 
       <div className="relative hidden h-16 xl:block">
-        <div className="notch-bar">
-          <NotchLeftWing />
-          <NotchRightWing />
-
-          <Wordmark />
-
-          <span className="notch-sep" aria-hidden="true" />
-
-          <NavIsland toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} />
-
-          <span className="notch-sep" aria-hidden="true" />
-
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className="wrap flex h-16 items-center justify-center">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Wordmark />
+            <span aria-hidden="true" className="h-5 w-px bg-line-strong" />
+            <NavIsland toolsOpen={toolsOpen} setToolsOpen={setToolsOpen} />
+            <span aria-hidden="true" className="h-5 w-px bg-line-strong" />
             <ThemeToggle />
             <SimpleModeToggle compact />
-            <Button to="/scam-checker" size="sm" variant="primary">
-              Check a scam
-              <Icon name="arrowRight" size={16} />
-            </Button>
           </div>
         </div>
       </div>
@@ -369,12 +293,7 @@ export default function Navbar() {
           data-lenis-prevent
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-[var(--bg)] px-4 pb-6 pt-4 lg:hidden"
         >
-          <Button to="/scam-checker" variant="primary" className="w-full" onClick={() => setMobileOpen(false)}>
-            Check a scam
-            <Icon name="arrowRight" size={16} />
-          </Button>
-
-          <div className="mt-5 space-y-5">
+          <div className="space-y-5">
             {GROUPS.map((group) => (
               <div key={group.label}>
                 <p className="meta px-1">{group.label}</p>
@@ -399,10 +318,32 @@ export default function Navbar() {
                 </ul>
               </div>
             ))}
+
+            <div>
+              <p className="meta px-1">More</p>
+              <ul className="mt-1.5">
+                {TOP_NAV.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `block rounded-lg px-2 py-2 text-[0.98rem] font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[color-mix(in_srgb,var(--ink)_10%,transparent)] text-ink'
+                            : 'text-ink-soft hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-            <SimpleModeToggle />
+            <SimpleModeToggle compact />
             <Link
               to="/#emergency"
               onClick={() => setMobileOpen(false)}
