@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import AppScanner from '../../pages/AppScanner'
 import LookupPanel from './LookupPanel'
 
 describe('LookupPanel', () => {
@@ -49,24 +48,5 @@ describe('LookupPanel', () => {
     ).toBeVisible()
     expect(screen.getByText(/^Dangerous/)).toBeVisible()
     expect(screen.getByText(/This app does not match the official listing/)).toBeVisible()
-  })
-
-  it('keeps the lookup result across tab switches', async () => {
-    const user = userEvent.setup()
-    render(<AppScanner />)
-
-    await user.click(screen.getByRole('tab', { name: /Check by name\/package/ }))
-    await user.click(screen.getByRole('button', { name: 'Try Super Flashlight' }))
-    expect(
-      await screen.findByRole('heading', { name: 'Super Flashlight (sample official)' }),
-    ).toBeVisible()
-
-    await user.click(screen.getByRole('tab', { name: /Check permissions/ }))
-    await user.click(screen.getByRole('tab', { name: /Check by name\/package/ }))
-
-    expect(
-      screen.getByRole('heading', { name: 'Super Flashlight (sample official)' }),
-    ).toBeVisible()
-    expect(screen.getByLabelText(/App name or package/)).toHaveValue('Super Flashlight')
   })
 })

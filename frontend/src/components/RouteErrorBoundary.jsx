@@ -15,7 +15,9 @@ export default class RouteErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('RouteErrorBoundary:', error, info?.componentStack)
+    if (import.meta.env.DEV) {
+      console.error('RouteErrorBoundary:', error, info?.componentStack)
+    }
   }
 
   render() {

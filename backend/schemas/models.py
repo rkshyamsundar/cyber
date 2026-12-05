@@ -44,6 +44,9 @@ class CheckResponse(BaseModel):
     link_flags: list[str]
     advice: str
     explanation: Optional[str] = None
+    urls_found: list[str] = []
+    highlights: list[dict] = []
+    degraded: bool = False
 
 
 class ErrorBody(BaseModel):

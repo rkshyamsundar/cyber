@@ -20,21 +20,6 @@ const TABS = [
   { id: 'file', label: 'File Incident & Download', panel: 'tab-file' },
 ]
 
-/**
- * Bank helpline + SMS freeze-command reference.
- * PLACEHOLDER DATA: pending verification by the project owner.
- * When the real dataset lands (GET /api/banks/helplines), the dataset's
- * `helpline_247` wins and this map is only a fallback.
- */
-const BANK_REFERENCE = {
-  'state-bank-of-india': { helpline: '1800-11-2211', freezeSms: 'SMS FREE to 5676766' },
-  'hdfc-bank': { helpline: '1800-266-4332', freezeSms: 'SMS HDFCFREE to 5676766' },
-  'icici-bank': { helpline: '1800-200-1947', freezeSms: 'SMS ICICI F to 5676766' },
-  'axis-bank': { helpline: '1800-419-5959', freezeSms: 'SMS AXIS F to 5676766' },
-  'punjab-national-bank': { helpline: '1800-180-2222', freezeSms: 'SMS PNB F to 5676766' },
-  'bank-of-baroda': { helpline: '1800-258-8866', freezeSms: 'SMS BoB F to 5676766' },
-}
-
 function todayLocal() {
   const d = new Date()
   const pad = (n) => String(n).padStart(2, '0')
@@ -87,10 +72,9 @@ export default function ReportScam() {
     })
   }, [])
 
-  // The dataset is the source of truth; the local map is a fallback only.
   const bankRecord = banks.find((b) => b.id === selectedBank?.id) || null
-  const bankHelpline = bankRecord?.helpline_247 || BANK_REFERENCE[selectedBank?.id]?.helpline || null
-  const bankFreezeSms = BANK_REFERENCE[selectedBank?.id]?.freezeSms || null
+  const bankHelpline = bankRecord?.helpline_247 || null
+  const bankFreezeSms = bankRecord?.freeze_sms_instruction || null
 
   function toggleEvidence(item) {
     setEvidence((v) => (v.includes(item) ? v.filter((e) => e !== item) : [...v, item]))
@@ -302,15 +286,13 @@ export default function ReportScam() {
 
         {selectedBank && !bankHelpline && (
           <p className="mt-4 rounded-xl border border-line p-4 text-sm text-ink-soft">
-            The helpline number for this bank will appear here once the data is
-            connected. For now, call the number on the back of your debit/credit card
-            or on your bank&rsquo;s official website.
+            Check your bank&rsquo;s official website or the back of your card for the 24/7 fraud helpline.
           </p>
         )}
 
         {!selectedBank && (
           <p className="mt-4 text-sm text-ink-soft">
-            Pick your bank to see its 24/7 fraud helpline and SMS freeze command.
+            Pick your bank to see its 24/7 fraud helpline.
           </p>
         )}
 

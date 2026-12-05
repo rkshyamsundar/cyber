@@ -1,7 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, vi } from 'vitest'
-import AppScanner from '../../pages/AppScanner'
 import UploadPanel from './UploadPanel'
 
 const APK_TYPE = 'application/vnd.android.package-archive'
@@ -68,23 +67,5 @@ describe('UploadPanel', () => {
     await user.click(retry)
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
     expect(await screen.findByRole('alert')).toHaveTextContent('could not reach the checker')
-  })
-
-  it('keeps the selected file and result across tab switches', async () => {
-    const user = userEvent.setup()
-    render(<AppScanner />)
-
-    await user.click(screen.getByRole('tab', { name: /Upload APK/ }))
-    await user.upload(screen.getByLabelText('Upload an APK'), apk('danger.apk'))
-    await user.click(screen.getByRole('button', { name: 'Analyse APK' }))
-    expect(
-      await screen.findByRole('heading', { name: 'Super Flashlight (sample)' }),
-    ).toBeVisible()
-
-    await user.click(screen.getByRole('tab', { name: /Check permissions/ }))
-    await user.click(screen.getByRole('tab', { name: /Upload APK/ }))
-
-    expect(screen.getByText('danger.apk')).toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Super Flashlight (sample)' })).toBeVisible()
   })
 })

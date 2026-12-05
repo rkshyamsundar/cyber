@@ -43,7 +43,7 @@ const BEATS = [
     id: 'turn',
     label: '04 · The turn',
     title: 'Know before you install.',
-    body: 'IsItAScam? checks the message, the link and the app — before any of it reaches you.',
+    body: 'IsItAScam? checks the message and the link before they reach you. Prefer chat? Forward any suspicious SMS or WhatsApp text to our Telegram bot and get a score in seconds.',
   },
 ]
 
@@ -239,9 +239,15 @@ export default function Hero() {
                     Open Scam Checker
                     <Icon name="arrowRight" size={17} />
                   </Link>
-                  <Link to="/app-scanner" className="btn btn-outline btn-lg">
-                    Scan an APK
-                  </Link>
+                  <a
+                    href={import.meta.env.VITE_TELEGRAM_BOT_URL || 'https://t.me/Is_it_scam_bot'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-lg"
+                  >
+                    Use our Telegram bot
+                    <Icon name="send" size={17} />
+                  </a>
                 </div>
               ) : null}
             </div>
@@ -300,17 +306,18 @@ export default function Hero() {
               </div>
 
               <div className="scr scr--turn">
-                <p className="scr__label">Package check</p>
-                <div className="scr__card">
-                  <p className="scr__title">super.flashlight.v2.apk</p>
-                  <p className="scr__mono">sha256 9f2c…a41e</p>
-                  <div className="scr__row">
-                    <span>signer mismatch</span>
-                    <span className="scr__tag scr__tag--bad">Malicious</span>
+                <p className="scr__label">Telegram bot</p>
+                <div className="scr__card scr__card--chat">
+                  <div className="chat__bubble chat__bubble--user">
+                    <p className="chat__text">Your SBI account will be blocked today. Update KYC: sbi-kyc-update.xyz</p>
                   </div>
-                </div>
-                <div className="scr__card">
-                  <p className="scr__line">READ_SMS · BIND_ACCESSIBILITY_SERVICE</p>
+                  <div className="chat__bubble chat__bubble--bot">
+                    <p className="chat__text chat__verdict">Scam, risk 95/100</p>
+                    <ul className="chat__reasons">
+                      <li>Impersonates bank authority</li>
+                      <li>Urgency + suspicious link</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
 

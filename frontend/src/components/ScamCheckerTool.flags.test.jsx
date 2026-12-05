@@ -8,6 +8,7 @@ import { mockCheck } from '../lib/mock'
 
 vi.mock('../api', () => ({
   checkMessage: vi.fn(),
+  checkMessageAI: vi.fn().mockResolvedValue(null),
   extractScreenshot: vi.fn(),
   isMockMode: () => true,
 }))

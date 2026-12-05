@@ -180,6 +180,21 @@ export function ErrorNote({ title = 'Something went wrong', children, className 
   )
 }
 
+const BADGE_TONE = {
+  warning: 'bg-[color-mix(in_srgb,var(--warn)_18%,transparent)] text-[var(--warn)] border-[var(--warn)]',
+  danger: 'bg-[color-mix(in_srgb,var(--danger)_18%,transparent)] text-[var(--danger)] border-[var(--danger)]',
+  info: 'bg-[color-mix(in_srgb,var(--ink)_12%,transparent)] text-ink border-line-strong',
+  ok: 'bg-[color-mix(in_srgb,var(--ok)_18%,transparent)] text-[var(--ok)] border-[var(--ok)]',
+}
+
+export function Badge({ tone = 'info', children, className = '' }) {
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs ${BADGE_TONE[tone]} ${className}`}>
+      {children}
+    </span>
+  )
+}
+
 export function Spot({ className = '', children, ...rest }) {
   const ref = useRef(null)
 

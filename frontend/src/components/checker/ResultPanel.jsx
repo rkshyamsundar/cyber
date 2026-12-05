@@ -272,15 +272,23 @@ function CopyReport({ result, checkedText, lang }) {
 
 function ResultPanel({ result, checked, compact = false, lang = 'en' }) {
   const checkedText = checked?.text || ''
-  const topReason = result.reasons[0] ? reasonLabel(result.reasons[0], lang) : ''
-  const announcement = `${verdictLabel(result.verdict, lang)}. Risk score ${result.score} out of 100. ${topReason}`
+  const reasons = Array.isArray(result?.reasons) ? result.reasons : []
+  const topReason = reasons[0] ? reasonLabel(reasons[0], lang) : ''
+  const announcement = `${verdictLabel(result?.verdict ?? 'safe', lang)}. Risk score ${result?.score ?? 0} out of 100. ${topReason}`
 
   return (
     <div className="space-y-5">
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <VerdictCard result={result} compact={compact} lang={lang} />
+      <div className="flex items-center justify-between">
+        <VerdictCard result={result} compact={compact} lang={lang} />
+        {result?.aiAssisted && (
+          <span className="rounded-full border border-line-strong px-3 py-1 font-mono text-[0.65rem] uppercase tracking-wider text-ink-soft">
+            AI-assisted
+          </span>
+        )}
+      </div>
 
       <section aria-labelledby="message-highlight-title" className="rounded-xl border border-line bg-surface p-5">
         <h3 id="message-highlight-title" className="h-sub text-ink">
@@ -316,7 +324,7 @@ function ResultPanel({ result, checked, compact = false, lang = 'en' }) {
           <strong className="text-ink">Note:</strong> This shows risk indicators, not a guarantee.
           When in doubt, don&rsquo;t pay or click.
         </p>
-        <p>Your message is not stored.</p>
+        <p>Your message is sent to our server for the check and is not stored.</p>
       </div>
     </div>
   )

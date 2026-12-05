@@ -1,8 +1,62 @@
 from fastapi.testclient import TestClient
+from unittest.mock import MagicMock
 
 from main import app
+from supabase_client import _set_client_for_test, SupabaseError
 
 client = TestClient(app)
+
+# Mock Supabase client for API tests
+def setup_mock_supabase():
+    mock_client = MagicMock()
+    
+    def make_response(status_code, json_data=None):
+        resp = MagicMock()
+        resp.status_code = status_code
+        resp.json.return_value = json_data
+        resp.text = ""
+        return resp
+    
+    # Default: rate limit allowed, cache miss, no bad indicators, no known apps
+    def post_side_effect(*args, **kwargs):
+        path = args[0] if args else ""
+        if "check_rate_limit" in path:
+            return make_response(200, True)
+        if "increment_daily_usage" in path:
+            return make_response(200, True)
+        if "set_telegram_mode" in path or "clear_telegram_mode" in path:
+            return make_response(200, None)
+        if "get_telegram_mode" in path:
+            return make_response(200, None)
+        if "check_cache" in path and kwargs.get("json", {}).get("cache_key"):
+            return make_response(201, None)
+        return make_response(200, {})
+    
+    def get_side_effect(*args, **kwargs):
+        params = kwargs.get("params", {})
+        if "check_cache" in str(args):
+            return make_response(200, [])
+        if "bad_indicators" in str(args):
+            return make_response(200, [])
+        if "known_apps" in str(args):
+            return make_response(200, [])
+        return make_response(200, [])
+    
+    mock_client.post.side_effect = post_side_effect
+    mock_client.get.side_effect = get_side_effect
+    _set_client_for_test(mock_client)
+    return mock_client
+
+def teardown_mock_supabase():
+    _set_client_for_test(None)
+
+# Setup mock before each test
+import pytest
+@pytest.fixture(autouse=True)
+def mock_supabase_for_api():
+    setup_mock_supabase()
+    yield
+    teardown_mock_supabase()
 
 SCAM_FIXTURE = (
     "This is CBI. A case is registered against you. Stay on the video call and "
@@ -15,7 +69,9 @@ SUSPICIOUS_FIXTURE = (
 
 
 def test_health():
-    assert client.get("/api/health").json() == {"status": "ok"}
+    resp = client.get("/api/health")
+    assert resp.json()["status"] == "ok"
+    assert "nvidia_enabled" in resp.json()
 
 
 def test_check_scam_fixture():
