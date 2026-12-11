@@ -120,7 +120,7 @@ comm/
 ├── README.md               # This file
 ├── architecture-diagram.html  # System architecture diagram
 ├── backend/                # FastAPI backend
-│   ├── .env               # REAL SECRETS - never committed (gitignored)
+│   ├── .env               # REAL SECRETS - (gitignored)
 │   ├── .env.example       # Placeholder variables for new setup
 │   ├── main.py            # Entry point and FastAPI app
 │   ├── config.py          # Configuration and settings
@@ -150,43 +150,7 @@ comm/
     └── migrations/          # Database schema migrations
 ```
 
-## Environment Variables
 
-### Backend (`backend/.env`)
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `SUPABASE_URL` | Supabase project URL | `https://xyz.supabase.co` |
-| `SUPABASE_SERVICE_KEY` | Service role JWT key (backend only) | `eyJhbGci...` |
-| `N8N_WEBHOOK_URL` | n8n webhook endpoint | `https://abc.ngrok.io/webhook/scan` |
-| `N8N_API_KEY` | n8n API authentication | `your-key-here` |
-| `NVIDIA_API_KEY` | NVIDIA AI API key | `nvapi-...` |
-| `HASH_SALT` | Salt for password/hash encoding | `random-salt-string` |
-| `CORS_ORIGINS` | Allowed CORS origins (comma-separated) | `http://localhost:5173,http://127.0.0.1:5173` |
-| `HOURLY_LIMIT` | Rate limit per hour | `30` |
-| `DAILY_LIMIT` | Rate limit per day | `100` |
-| `GLOBAL_DAILY_NVIDIA_CAP` | Global NVIDIA API daily cap | `300` |
-| `REPORT_API_KEY` | API key for report submission | `your-key-here` |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `VITE_API_BASE_URL` | Backend API base URL | `http://localhost:8000` |
-| `VITE_TELEGRAM_BOT_URL` | Telegram bot URL | `https://t.me/YourBot` |
-| `VITE_USE_MOCK` | Use mock data mode | `false` or `true` |
-| `VITE_REDESIGN` | Enable redesign flag | `true` |
-| `VITE_FF_HINDI` | Feature flag for Hindi language support | `false` or `true` |
-| `VITE_FF_QR` | Feature flag for QR code scanning | `false` or `true` |
-| `VITE_FF_HISTORY` | Feature flag for history view | `true` |
-
-## Security Notes
-
-- **Never commit `backend/.env`** - it is covered by `.gitignore`
-- All secrets are loaded via `os.getenv()` - never hardcoded
-- The `SUPABASE_SERVICE_KEY` is backend-only and should never reach the frontend
-- n8n webhook URLs and API keys are configured via environment variables
-- Generate a strong random `HASH_SALT` value for production use
 
 ## Development
 
