@@ -22,6 +22,7 @@ node_modules
 dist
 dist-ssr
 build
+.next
 *.local
 
 # Editor directories and files
@@ -29,6 +30,11 @@ build
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+*.pem
+*.key
+secrets.*
+__pycache__
 *.suo
 *.ntvs*
 *.njsproj
